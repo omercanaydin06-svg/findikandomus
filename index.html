@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2026 Yolculuğu — Findik & Ömüş</title>
+  <style>
+    :root {
+      --bg-night: #081124;
+      --panel-bg: rgba(12, 22, 44, 0.86);
+      --accent: #ffcf5c;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-night);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+    }
+
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Üst Bilgi Çubuğu */
+    .hud {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-sub {
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .btn-mini {
+      pointer-events: auto;
+      background: rgba(255, 207, 92, 0.18);
+      border: 1px solid rgba(255, 207, 92, 0.45);
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini.muted {
+      background: rgba(148, 163, 184, 0.16);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+
+    /* Sandık Açma Butonu */
+    #open-chest-btn {
+      position: fixed;
+      bottom: calc(136px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) scale(0.95);
+      z-index: 12;
+      background: linear-gradient(135deg, #ffd166, #f4a261);
+      color: #1b1408;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(255, 209, 102, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #open-chest-btn.visible {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Övgü Sözcüğü Banner'ı */
+    #compliment-banner {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 15;
+      background: rgba(28, 16, 42, 0.9);
+      border: 1px solid rgba(255, 143, 163, 0.65);
+      color: #ffe5ec;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      max-width: min(92vw, 440px);
+      box-shadow: 0 12px 30px rgba(255, 107, 139, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #compliment-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobil Dokunmatik D-Pad */
+    .controls {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .dpad {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: 50px 50px 50px;
+      grid-template-rows: 50px 50px;
+      gap: 6px;
+    }
+
+    .dpad button {
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .dpad button:active {
+      background: rgba(255, 207, 92, 0.32);
+      transform: scale(0.96);
+    }
+
+    .hint-pill {
+      pointer-events: auto;
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      max-width: 185px;
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    /* Karşılama / Rehber / Çıkış Overlay'leri */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(12, 24, 52, 0.78), rgba(4, 9, 20, 0.92));
+      backdrop-filter: blur(8px);
+    }
+
+    .overlay-screen.active {
+      display: flex;
+    }
+
+    .frog-dialog-card {
+      width: 100%;
+      max-width: 410px;
+      background: #101c36;
+      border: 1px solid rgba(116, 198, 157, 0.35);
+      border-radius: 24px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .frog-avatar {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(82, 183, 136, 0.16);
+      border: 2px solid rgba(116, 198, 157, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      box-shadow: 0 8px 24px rgba(82, 183, 136, 0.25);
+    }
+
+    .frog-speech {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0 0 18px;
+    }
+
+    .guide-list {
+      text-align: left;
+      margin: 0 0 18px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .guide-list li {
+      margin-bottom: 6px;
+    }
+
+    .guide-list strong {
+      color: var(--accent);
+    }
+
+    .dialog-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-start {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #74c69d, #ffcf5c);
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-exit {
+      width: 100%;
+      border: 1px solid rgba(255, 107, 139, 0.45);
+      border-radius: 14px;
+      padding: 11px 16px;
+      background: rgba(255, 107, 139, 0.14);
+      color: #ffb3c1;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Ay Fotoğraf Modalı */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 20, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .photo-card {
+      width: 100%;
+      max-width: 400px;
+      background: #101c36;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .month-badge {
+      display: inline-block;
+      background: rgba(255, 207, 92, 0.18);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #091224;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      padding: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .photo-caption {
+      margin: 12px 0 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #ff8fa3, #ffcf5c);
+      color: #111827;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Final Kutlama Ekranı */
+    #finale-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, rgba(10, 20, 45, 0.35), rgba(4, 8, 18, 0.72));
+      pointer-events: none;
+    }
+
+    #finale-overlay.active {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .finale-title {
+      font-size: clamp(28px, 7vw, 46px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(255, 207, 92, 0.9), 0 6px 24px rgba(0, 0, 0, 0.8);
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .finale-sub {
+      font-size: 15px;
+      color: #fde68a;
+      margin: 0 0 20px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .finale-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .finale-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="scene"></canvas>
+
+    <div class="hud">
+      <div class="hud-card">
+        <div id="progress-text">Açılan Sandık: 0 / 12</div>
+        <div class="hud-sub" id="target-text">Sıradaki Ay: Ocak • Çikolata: 0 / 8</div>
+      </div>
+      <div class="hud-group">
+        <button class="btn-mini" id="music-btn" aria-label="Müziği Aç veya Kapat">🎵 Müzik</button>
+        <button class="btn-mini" id="guide-btn">Rehber 🐸</button>
+        <button class="btn-mini" id="album-btn">Albüm</button>
+      </div>
+    </div>
+
+    <div id="compliment-banner">Seni İstanbul kadar seviyorum 💖</div>
+
+    <button id="open-chest-btn">Sandığı Aç</button>
+
+    <div class="controls">
+      <div class="dpad">
+        <div></div>
+        <button data-dir="up" aria-label="Yukarı">▲</button>
+        <div></div>
+        <button data-dir="left" aria-label="Sol">◀</button>
+        <button data-dir="down" aria-label="Aşağı">▼</button>
+        <button data-dir="right" aria-label="Sağ">▶</button>
+      </div>
+      <div class="hint-pill">
+        Çikolataları topla, sandıkları aç! 🍫🐸❄️
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Açılış Kurbağa Ekranı -->
+  <div class="overlay-screen active" id="start-overlay">
+    <div class="frog-dialog-card">
+      <div class="frog-avatar">🐸</div>
+      <p class="frog-speech">Meyaba Findik. İstersen oyuna başlayalım.</p>
+      <div class="dialog-actions">
+        <button class="btn-start" id="start-game-btn">Ömüş kocamdır</button>
+        <button class="btn-exit" id="exit-game-btn">oyundan çık</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Rehber Kurbağa Ekranı -->
+  <div class="overlay-screen" id="guide-overlay">
+    <div class="frog-dialog-card">
+      <div class="frog-avatar">🐸</div>
+      <p class="frog-speech">Hoş geldin Findik! Ben rehber kurbağan, sana oyunu tanıtayım:</p>
+      <ul class="guide-list">
+        <li><strong>Yürüme:</strong> Ekrana dokun, yön tuşlarını veya <strong>WASD / Ok</strong> tuşlarını kullan.</li>
+        <li><strong>12 Ay Sandığı:</strong> Sıradaki ay sandığına gidip anılarınızı ve fotoğraflarınızı aç.</li>
+        <li><strong>Karlı Bölge Çikolataları:</strong> Karların arasındaki <strong>🍫 çikolataları</strong> topladıkça Ömüş'e yakınlaşacağız ve sana tatlı övgüler gelecek!</li>
+      </ul>
+      <div class="dialog-actions">
+        <button class="btn-start" id="close-guide-btn">Anladım, Yürüyelim!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Oyun Bitti Ekranı -->
+  <div class="overlay-screen" id="game-over-overlay">
+    <div class="frog-dialog-card">
+      <div class="frog-avatar">🐸</div>
+      <p class="frog-speech">Oyun bitti</p>
+      <div class="dialog-actions">
+        <button class="btn-start" id="restart-from-exit-btn">Yeniden Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fotoğraf Kartı Modalı -->
+  <div class="modal-backdrop" id="photo-modal">
+    <div class="photo-card">
+      <div class="month-badge" id="modal-month">OCAK 2026</div>
+      <div class="photo-frame" id="modal-frame"></div>
+      <p class="photo-caption" id="modal-caption"></p>
+      <button class="btn-primary" id="close-modal-btn">Yolculuğa Devam Et</button>
+    </div>
+  </div>
+
+  <!-- Final Ekranı -->
+  <div id="finale-overlay">
+    <h1 class="finale-title">Nice yıllarımıza fındığım</h1>
+    <p class="finale-sub">2026'nın 12 ayı boyunca birlikte biriktirdiğimiz tüm anılara... 🐸✨🎄</p>
+    <div class="finale-actions">
+      <button class="finale-btn" id="finale-album-btn">Tüm Fotoğrafları Gör</button>
+      <button class="finale-btn" id="replay-btn">Baştan Oyna</button>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS_DATA = [
+      { month: "Ocak",    note: "Yılın ilk karlı günlerinde el ele başladığımız o güzel sayfa.", photo: "fotolar/01.jpg" },
+      { month: "Şubat",   note: "Soğuk havalarda içimizi ısıtan gülüşlerin ve sohbetlerin.",    photo: "fotolar/02.jpg" },
+      { month: "Mart",    note: "Baharın ilk kıpırtısıyla birlikte büyüyen anılarımız.",        photo: "fotolar/03.jpg" },
+      { month: "Nisan",   note: "Yağmur sonrası açan güneş gibi içimi aydınlattığın anlar.",    photo: "fotolar/04.jpg" },
+      { month: "Mayıs",   note: "Uzun yürüyüşler, kahkahalar ve yan yana olmanın huzuru.",     photo: "fotolar/05.jpg" },
+      { month: "Haziran", note: "Yazın gelişiyle birlikte en sevdiğimiz karelerden biri.",       photo: "fotolar/06.jpg" },
+      { month: "Temmuz",  note: "Sıcak günlerde bile serinlik veren o tatlı enerjin.",        photo: "fotolar/07.jpg" },
+      { month: "Ağustos", note: "Yaz akşamlarının hiç bitmesin dediğimiz anları.",             photo: "fotolar/08.jpg" },
+      { month: "Eylül",   note: "Yeni mevsimle birlikte el ele yürüdüğümüz yeni bir adım.",     photo: "fotolar/09.jpg" },
+      { month: "Ekim",    note: "Sonbahar renklerinin içinde en güzel detay sensin.",           photo: "fotolar/10.jpg" },
+      { month: "Kasım",   note: "Yıl sonuna yaklaşırken biriktirdiğimiz en sıcak hatıralar.",   photo: "fotolar/11.jpg" },
+      { month: "Aralık",  note: "Karlı bir gecede, ışıklar altında 2026'yı uğurlarken...",    photo: "fotolar/12.jpg" }
+    ];
+
+    const COMPLIMENTS = [
+      "Seni İstanbul kadar seviyorum",
+      "çok güzel bir karısınız hanımefendi",
+      "Karlı günlerde bile içimi ısıtan en tatlı çikolatam sensin",
+      "Yanımda olduğun her an İstanbul Boğazı gibi büyüleyici",
+      "Gülüşün karların üstünde açan en güzel bahar gibi",
+      "Dünyanın en zarif, en tatlı eşine sahip olduğum için çok şanslıyım",
+      "Her adımda elini tutmak kalbime iyi geliyor Findik",
+      "Seninle her mevsim, her kar tanesi daha güzel"
+    ];
+
+    // =========================================================================
+    // MÜZİK SİSTEMİ: Önce muzik/tema.mp3, bulunamazsa/çalmazsa dahili melodi
+    // =========================================================================
+    const musicBtn = document.getElementById("music-btn");
+
+    const GameAudio = (() => {
+      const MP3_SRC = "muzik/tema.mp3";
+      let audioEl = null;
+      let mp3Available = true;
+      let usingMp3 = false;
+
+      let ctx = null;
+      let masterGain = null;
+      let enabled = true;
+      let isPlayingFallback = false;
+      let stepIndex = 0;
+      let timerId = null;
+
+      const MELODY = [
+        { freq: 349.23, dur: 0.45 }, { freq: 523.25, dur: 0.45 }, { freq: 659.25, dur: 0.45 }, { freq: 523.25, dur: 0.45 },
+        { freq: 293.66, dur: 0.45 }, { freq: 440.00, dur: 0.45 }, { freq: 659.25, dur: 0.45 }, { freq: 587.33, dur: 0.45 },
+        { freq: 233.08, dur: 0.45 }, { freq: 349.23, dur: 0.45 }, { freq: 523.25, dur: 0.45 }, { freq: 440.00, dur: 0.45 },
+        { freq: 261.63, dur: 0.45 }, { freq: 392.00, dur: 0.45 }, { freq: 440.00, dur: 0.45 }, { freq: 466.16, dur: 0.45 },
+        { freq: 349.23, dur: 0.45 }, { freq: 587.33, dur: 0.45 }, { freq: 698.46, dur: 0.45 }, { freq: 659.25, dur: 0.45 },
+        { freq: 392.00, dur: 0.45 }, { freq: 466.16, dur: 0.45 }, { freq: 587.33, dur: 0.45 }, { freq: 523.25, dur: 0.45 },
+        { freq: 261.63, dur: 0.45 }, { freq: 440.00, dur: 0.45 }, { freq: 523.25, dur: 0.45 }, { freq: 392.00, dur: 0.45 },
+        { freq: 349.23, dur: 0.65 }, { freq: 440.00, dur: 0.55 }, { freq: 523.25, dur: 0.70 }, { freq: 0,      dur: 0.25 }
+      ];
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = enabled ? 0.16 : 0.0;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playMusicBoxNote(freq, duration) {
+        if (!ctx || !masterGain || !enabled || !freq) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const noteGain = ctx.createGain();
+        const overtoneGain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        noteGain.gain.setValueAtTime(0.0001, now);
+        noteGain.gain.exponentialRampToValueAtTime(0.45, now + 0.02);
+        noteGain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 1.45);
+
+        overtoneGain.gain.setValueAtTime(0.0001, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0004, now + duration * 0.7);
+
+        osc.connect(noteGain);
+        overtone.connect(overtoneGain);
+        noteGain.connect(masterGain);
+        overtoneGain.connect(masterGain);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration * 1.5);
+        overtone.stop(now + duration * 0.75);
+      }
+
+      function scheduleNextFallbackNote() {
+        if (!isPlayingFallback || !enabled) return;
+        const note = MELODY[stepIndex % MELODY.length];
+        stepIndex++;
+        playMusicBoxNote(note.freq, note.dur);
+        timerId = setTimeout(scheduleNextFallbackNote, note.dur * 1000);
+      }
+
+      function startFallbackMelody() {
+        const ac = ensureContext();
+        if (!ac || !enabled) return;
+        usingMp3 = false;
+        if (!isPlayingFallback) {
+          isPlayingFallback = true;
+          scheduleNextFallbackNote();
+        }
+      }
+
+      function stopFallbackMelody() {
+        isPlayingFallback = false;
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      }
+
+      function ensureAudioElement() {
+        if (!audioEl) {
+          audioEl = new Audio();
+          audioEl.loop = true;
+          audioEl.volume = enabled ? 0.35 : 0.0;
+          audioEl.preload = "auto";
+          audioEl.src = MP3_SRC;
+
+          audioEl.addEventListener("error", () => {
+            mp3Available = false;
+            usingMp3 = false;
+            if (enabled) {
+              startFallbackMelody();
+            }
+          });
+        }
+        return audioEl;
+      }
+
+      function startMusic() {
+        ensureContext();
+        updateButtonUI();
+        if (!enabled) return;
+
+        if (mp3Available) {
+          const el = ensureAudioElement();
+          const playPromise = el.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            playPromise
+              .then(() => {
+                usingMp3 = true;
+                stopFallbackMelody();
+              })
+              .catch(() => {
+                // Dosya bulunamadıysa veya çalınamıyorsa dahili melodiye geç
+                if (el.error || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+                  mp3Available = false;
+                }
+                startFallbackMelody();
+              });
+          }
+        } else {
+          startFallbackMelody();
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        const ac = ensureContext();
+        if (masterGain && ac) {
+          masterGain.gain.setTargetAtTime(enabled ? 0.16 : 0.0, ac.currentTime, 0.05);
+        }
+
+        if (audioEl) {
+          audioEl.volume = enabled ? 0.35 : 0.0;
+        }
+
+        if (!enabled) {
+          if (audioEl && !audioEl.paused) {
+            audioEl.pause();
+          }
+          stopFallbackMelody();
+        } else {
+          startMusic();
+        }
+        updateButtonUI();
+      }
+
+      function updateButtonUI() {
+        if (!musicBtn) return;
+        if (!enabled) {
+          musicBtn.textContent = "🔇 Sessiz";
+          musicBtn.classList.add("muted");
+        } else if (usingMp3) {
+          musicBtn.textContent = "🎵 MP3";
+          musicBtn.classList.remove("muted");
+        } else {
+          musicBtn.textContent = "🎵 Müzik";
+          musicBtn.classList.remove("muted");
+        }
+      }
+
+      function playChime(notes, gap = 0.08) {
+        if (!enabled) return;
+        const ac = ensureContext();
+        if (!ac || !masterGain) return;
+        const now = ac.currentTime;
+        notes.forEach((f, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + idx * gap);
+          g.gain.setValueAtTime(0.0001, now + idx * gap);
+          g.gain.exponentialRampToValueAtTime(0.28, now + idx * gap + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + idx * gap + 0.35);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now + idx * gap);
+          osc.stop(now + idx * gap + 0.36);
+        });
+      }
+
+      return {
+        startMusic,
+        toggle,
+        onChocolate: () => playChime([587.33, 783.99, 1046.5], 0.065),
+        onChestOpen: () => playChime([523.25, 659.25, 783.99, 1046.5], 0.09),
+        onFinale: () => playChime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.12)
+      };
+    })();
+
+    musicBtn.addEventListener("click", () => GameAudio.toggle());
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    const progressText = document.getElementById("progress-text");
+    const targetText = document.getElementById("target-text");
+    const openChestBtn = document.getElementById("open-chest-btn");
+    const complimentBanner = document.getElementById("compliment-banner");
+
+    const startOverlay = document.getElementById("start-overlay");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const exitGameBtn = document.getElementById("exit-game-btn");
+
+    const guideOverlay = document.getElementById("guide-overlay");
+    const guideBtn = document.getElementById("guide-btn");
+    const closeGuideBtn = document.getElementById("close-guide-btn");
+
+    const gameOverOverlay = document.getElementById("game-over-overlay");
+    const restartFromExitBtn = document.getElementById("restart-from-exit-btn");
+
+    const photoModal = document.getElementById("photo-modal");
+    const modalMonth = document.getElementById("modal-month");
+    const modalFrame = document.getElementById("modal-frame");
+    const modalCaption = document.getElementById("modal-caption");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+    const finaleOverlay = document.getElementById("finale-overlay");
+    const albumBtn = document.getElementById("album-btn");
+    const finaleAlbumBtn = document.getElementById("finale-album-btn");
+    const replayBtn = document.getElementById("replay-btn");
+
+    const BASE_ZOOM = 1.45;
+    const OMUS_ZOOM = 1.95;
+    const WORLD_W = 1500;
+    const WORLD_H = 1050;
+
+    let width = 0, height = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const chests = MONTHS_DATA.map((item, idx) => {
+      const t = idx / (MONTHS_DATA.length - 1);
+      const x = 180 + t * (WORLD_W - 360);
+      const y = 560 + Math.sin(t * Math.PI * 3.2) * 165;
+      return {
+        index: idx,
+        ...item,
+        x,
+        y,
+        opened: false
+      };
+    });
+
+    function createChocolates() {
+      const coords = [
+        { x: 260, y: 490 },
+        { x: 390, y: 670 },
+        { x: 525, y: 430 },
+        { x: 710, y: 695 },
+        { x: 850, y: 420 },
+        { x: 990, y: 715 },
+        { x: 1165, y: 455 },
+        { x: 1310, y: 665 }
+      ];
+      return coords.map((pt, idx) => ({
+        id: idx,
+        x: pt.x,
+        y: pt.y,
+        collected: false,
+        bobPhase: idx * 0.9,
+        compliment: COMPLIMENTS[idx % COMPLIMENTS.length]
+      }));
+    }
+
+    let chocolates = createChocolates();
+
+    const findik = {
+      name: "Findik",
+      x: chests[0].x - 55,
+      y: chests[0].y + 20,
+      speed: 205,
+      walkPhase: 0,
+      targetPos: null
+    };
+
+    const omus = {
+      name: "Ömüş",
+      x: findik.x - 24,
+      y: findik.y + 4,
+      walkPhase: 0
+    };
+
+    let gameStarted = false;
+    let gameExited = false;
+    let currentChestIndex = 0;
+    let nearbyChest = null;
+    let gameFinished = false;
+    let albumCursor = 0;
+    let albumMode = false;
+
+    let currentZoom = BASE_ZOOM;
+    let zoomBoostTimer = 0;
+    let complimentTimer = 0;
+
+    function isInputBlocked() {
+      return (
+        !gameStarted ||
+        gameExited ||
+        startOverlay.classList.contains("active") ||
+        guideOverlay.classList.contains("active") ||
+        gameOverOverlay.classList.contains("active") ||
+        photoModal.classList.contains("active") ||
+        gameFinished
+      );
+    }
+
+    startGameBtn.addEventListener("click", () => {
+      GameAudio.startMusic();
+      startOverlay.classList.remove("active");
+      gameStarted = true;
+      gameExited = false;
+      guideOverlay.classList.add("active");
+    });
+
+    exitGameBtn.addEventListener("click", () => {
+      GameAudio.startMusic();
+      startOverlay.classList.remove("active");
+      gameStarted = false;
+      gameExited = true;
+      gameOverOverlay.classList.add("active");
+    });
+
+    closeGuideBtn.addEventListener("click", () => {
+      GameAudio.startMusic();
+      guideOverlay.classList.remove("active");
+    });
+
+    guideBtn.addEventListener("click", () => {
+      GameAudio.startMusic();
+      if (!gameExited) {
+        guideOverlay.classList.add("active");
+      }
+    });
+
+    restartFromExitBtn.addEventListener("click", () => {
+      GameAudio.startMusic();
+      gameOverOverlay.classList.remove("active");
+      resetGameState(false);
+      startOverlay.classList.add("active");
+    });
+
+    const snowflakes = Array.from({ length: 130 }, () => ({
+      x: Math.random() * WORLD_W,
+      y: Math.random() * WORLD_H,
+      r: 1.5 + Math.random() * 2.8,
+      vy: 28 + Math.random() * 45,
+      vx: -12 + Math.random() * 24,
+      drift: Math.random() * Math.PI * 2
+    }));
+
+    const trees = [
+      { x: 160, y: 310, s: 1.15 }, { x: 320, y: 270, s: 0.95 }, { x: 520, y: 310, s: 1.2 },
+      { x: 740, y: 265, s: 1.05 }, { x: 960, y: 305, s: 1.25 }, { x: 1180, y: 275, s: 1.0 },
+      { x: 1360, y: 315, s: 1.15 }, { x: 250, y: 860, s: 1.1 }, { x: 640, y: 880, s: 1.2 },
+      { x: 1050, y: 855, s: 1.1 }, { x: 1320, y: 885, s: 1.05 }
+    ];
+
+    const houses = [
+      { x: 230, y: 410, w: 120, h: 85, roof: "#9b2226", winColor: "#ffd166" },
+      { x: 650, y: 400, w: 135, h: 90, roof: "#2b59c3", winColor: "#ffbe0b" },
+      { x: 1110, y: 405, w: 128, h: 88, roof: "#6a4c93", winColor: "#ffd166" }
+    ];
+
+    const frogs = [
+      { x: 145, y: 620, hop: 0, scarf: "#ff595e", isGuide: true },
+      { x: 420, y: 455, hop: 1.2, scarf: "#ffca3a", isGuide: false },
+      { x: 585, y: 745, hop: 2.4, scarf: "#8ac926", isGuide: false },
+      { x: 880, y: 445, hop: 3.1, scarf: "#1982c4", isGuide: false },
+      { x: 1030, y: 760, hop: 4.0, scarf: "#ff924c", isGuide: false },
+      { x: 1330, y: 520, hop: 5.2, scarf: "#ff595e", isGuide: false }
+    ];
+
+    const sparks = [];
+    let fireworkTimer = 0;
+
+    function spawnFirework() {
+      const cx = width * (0.15 + Math.random() * 0.7);
+      const cy = height * (0.14 + Math.random() * 0.35);
+      const colors = ["#ffcf5c", "#ff6b8b", "#4cc9f0", "#a8ff78", "#c77dff"];
+      const palette = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 42; i++) {
+        const ang = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.15;
+        const spd = 65 + Math.random() * 165;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          alpha: 1,
+          color: palette,
+          size: 2 + Math.random() * 2.5
+        });
+      }
+    }
+
+    const keys = { up: false, down: false, left: false, right: false };
+
+    window.addEventListener("keydown", (e) => {
+      GameAudio.startMusic();
+      if (["ArrowUp", "KeyW"].includes(e.code)) keys.up = true;
+      if (["ArrowDown", "KeyS"].includes(e.code)) keys.down = true;
+      if (["ArrowLeft", "KeyA"].includes(e.code)) keys.left = true;
+      if (["ArrowRight", "KeyD"].includes(e.code)) keys.right = true;
+      if (e.code === "Space" || e.code === "Enter") {
+        if (!isInputBlocked() && nearbyChest) {
+          openChest(nearbyChest);
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (["ArrowUp", "KeyW"].includes(e.code)) keys.up = false;
+      if (["ArrowDown", "KeyS"].includes(e.code)) keys.down = false;
+      if (["ArrowLeft", "KeyA"].includes(e.code)) keys.left = false;
+      if (["ArrowRight", "KeyD"].includes(e.code)) keys.right = false;
+    });
+
+    document.querySelectorAll(".dpad button").forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const onStart = (ev) => {
+        ev.preventDefault();
+        GameAudio.startMusic();
+        findik.targetPos = null;
+        keys[dir] = true;
+      };
+      const onEnd = (ev) => {
+        ev.preventDefault();
+        keys[dir] = false;
+      };
+      btn.addEventListener("touchstart", onStart, { passive: false });
+      btn.addEventListener("touchend", onEnd, { passive: false });
+      btn.addEventListener("touchcancel", onEnd, { passive: false });
+      btn.addEventListener("mousedown", onStart);
+      window.addEventListener("mouseup", () => { keys[dir] = false; });
+    });
+
+    function getCamera(zoomVal = currentZoom) {
+      const viewW = width / zoomVal;
+      const viewH = height / zoomVal;
+      const focusX = zoomBoostTimer > 0 ? (findik.x * 0.25 + omus.x * 0.75) : findik.x;
+      const focusY = zoomBoostTimer > 0 ? (findik.y * 0.25 + omus.y * 0.75) : findik.y;
+      const camX = Math.max(0, Math.min(Math.max(0, WORLD_W - viewW), focusX - viewW * 0.5));
+      const camY = Math.max(0, Math.min(Math.max(0, WORLD_H - viewH), focusY - viewH * 0.52));
+      return { camX, camY };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      GameAudio.startMusic();
+      if (isInputBlocked()) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) / currentZoom;
+      const sy = (e.clientY - rect.top) / currentZoom;
+      const { camX, camY } = getCamera(currentZoom);
+      const wx = Math.max(90, Math.min(WORLD_W - 90, sx + camX));
+      const wy = Math.max(360, Math.min(WORLD_H - 90, sy + camY));
+      findik.targetPos = { x: wx, y: wy };
+    });
+
+    function updateHUD() {
+      const openedCount = chests.filter((c) => c.opened).length;
+      const chocoCount = chocolates.filter((ch) => ch.collected).length;
+      progressText.textContent = `Açılan Sandık: ${openedCount} / 12`;
+      if (openedCount >= 12) {
+        targetText.textContent = `Tüm aylar açıldı! ✨ • Çikolata: ${chocoCount} / ${chocolates.length}`;
+      } else {
+        targetText.textContent = `Sıradaki Ay: ${chests[currentChestIndex].month} • Çikolata: ${chocoCount} / ${chocolates.length}`;
+      }
+    }
+
+    function triggerChocolateCompliment(choco) {
+      choco.collected = true;
+      GameAudio.onChocolate();
+      zoomBoostTimer = 3.2;
+      complimentTimer = 3.6;
+      complimentBanner.textContent = `🍫 "${choco.compliment}"`;
+      complimentBanner.classList.add("show");
+      updateHUD();
+    }
+
+    function renderPhotoModal(item, index) {
+      modalMonth.textContent = `${item.month.toUpperCase()} 2026 (${index + 1}/12)`;
+      modalCaption.textContent = item.note;
+      modalFrame.innerHTML = "";
+
+      if (item.photo && item.photo.trim() !== "") {
+        const img = document.createElement("img");
+        img.src = item.photo;
+        img.alt = `${item.month} 2026 fotoğrafı`;
+        img.onerror = () => {
+          modalFrame.innerHTML = `
+            <div class="photo-placeholder">
+              📷 <strong>${item.month} 2026 Fotoğrafı</strong><br><br>
+              Şu yol henüz bulunamadı:<br><code>${item.photo}</code><br><br>
+              <strong>index.html</strong> yanında <code>fotolar</code> klasörü açıp içine <code>${String(index + 1).padStart(2, "0")}.jpg</code> koyabilirsin.
+            </div>
+          `;
+        };
+        modalFrame.appendChild(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "photo-placeholder";
+        ph.innerHTML = `📷 <strong>${item.month} 2026 Fotoğraf Alanı</strong><br><br><code>MONTHS_DATA[${index}].photo</code> alanına fotoğraf yolunu yazabilirsin.`;
+        modalFrame.appendChild(ph);
+      }
+
+      photoModal.classList.add("active");
+    }
+
+    function openChest(chest) {
+      if (chest.index !== currentChestIndex) return;
+      chest.opened = true;
+      GameAudio.onChestOpen();
+      currentChestIndex = Math.min(chests.length - 1, currentChestIndex + 1);
+      albumMode = false;
+      updateHUD();
+      renderPhotoModal(chest, chest.index);
+    }
+
+    openChestBtn.addEventListener("click", () => {
+      if (nearbyChest) openChest(nearbyChest);
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      photoModal.classList.remove("active");
+      const allOpened = chests.every((c) => c.opened);
+      if (allOpened && !albumMode && !gameFinished) {
+        gameFinished = true;
+        GameAudio.onFinale();
+        finaleOverlay.classList.add("active");
+        for (let i = 0; i < 4; i++) setTimeout(spawnFirework, i * 260);
+      }
+    });
+
+    function openAlbum() {
+      GameAudio.startMusic();
+      const openedList = chests.filter((c) => c.opened);
+      if (openedList.length === 0) {
+        renderPhotoModal({
+          month: "Henüz Sandık Açılmadı",
+          note: "İlk sandığa (Ocak) yürüyüp açtığında fotoğraflarınız burada birikecek!"
+        }, 0);
+        return;
+      }
+      albumMode = true;
+      const item = openedList[albumCursor % openedList.length];
+      albumCursor++;
+      renderPhotoModal(item, item.index);
+    }
+
+    albumBtn.addEventListener("click", openAlbum);
+    finaleAlbumBtn.addEventListener("click", openAlbum);
+
+    function resetGameState(keepStarted = true) {
+      chests.forEach((c) => { c.opened = false; });
+      chocolates = createChocolates();
+      currentChestIndex = 0;
+      gameFinished = false;
+      gameStarted = keepStarted;
+      gameExited = false;
+      zoomBoostTimer = 0;
+      complimentTimer = 0;
+      currentZoom = BASE_ZOOM;
+      complimentBanner.classList.remove("show");
+      findik.x = chests[0].x - 55;
+      findik.y = chests[0].y + 20;
+      findik.targetPos = null;
+      omus.x = findik.x - 24;
+      omus.y = findik.y + 4;
+      finaleOverlay.classList.remove("active");
+      sparks.length = 0;
+      updateHUD();
+    }
+
+    replayBtn.addEventListener("click", () => resetGameState(true));
+
+    function drawDecoratedTree(t, time) {
+      const { x, y, s } = t;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, 42, 34, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#4a2c18";
+      ctx.fillRect(-8, 18, 16, 26);
+
+      const layers = [
+        { yTop: -12, w: 46, h: 36, color: "#14532d" },
+        { yTop: -38, w: 36, h: 32, color: "#166534" },
+        { yTop: -62, w: 25, h: 28, color: "#15803d" }
+      ];
+      layers.forEach((l) => {
+        ctx.fillStyle = l.color;
+        ctx.beginPath();
+        ctx.moveTo(0, l.yTop - 16);
+        ctx.lineTo(-l.w, l.yTop + l.h);
+        ctx.lineTo(l.w, l.yTop + l.h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(0, l.yTop - 16);
+        ctx.lineTo(-l.w * 0.65, l.yTop + 4);
+        ctx.lineTo(0, l.yTop - 2);
+        ctx.lineTo(l.w * 0.65, l.yTop + 4);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      const bulbs = [
+        { bx: -18, by: 6, c: "#ff595e" },
+        { bx: 15, by: 10, c: "#ffca3a" },
+        { bx: -12, by: -20, c: "#4cc9f0" },
+        { bx: 12, by: -16, c: "#ff8fa3" },
+        { bx: 0, by: -42, c: "#ffd166" }
+      ];
+      bulbs.forEach((b, i) => {
+        const glow = 0.55 + 0.45 * Math.sin(time * 4 + i * 1.4);
+        ctx.fillStyle = b.c;
+        ctx.globalAlpha = glow;
+        ctx.beginPath();
+        ctx.arc(b.bx, b.by, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      ctx.fillStyle = "#ffd166";
+      ctx.beginPath();
+      ctx.arc(0, -82, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawHouse(h) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.fillRect(-h.w / 2 + 6, -h.h + 12, h.w, h.h);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(-h.w / 2, -h.h, h.w, h.h);
+
+      ctx.fillStyle = h.roof;
+      ctx.beginPath();
+      ctx.moveTo(-h.w / 2 - 12, -h.h);
+      ctx.lineTo(0, -h.h - 44);
+      ctx.lineTo(h.w / 2 + 12, -h.h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.beginPath();
+      ctx.moveTo(-h.w / 2 - 10, -h.h - 2);
+      ctx.lineTo(0, -h.h - 44);
+      ctx.lineTo(h.w / 2 + 10, -h.h - 2);
+      ctx.lineTo(0, -h.h - 26);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#5c3a21";
+      ctx.fillRect(-12, -34, 24, 34);
+
+      ctx.fillStyle = h.winColor;
+      ctx.fillRect(-h.w / 2 + 16, -h.h + 22, 22, 22);
+      ctx.fillRect(h.w / 2 - 38, -h.h + 22, 22, 22);
+
+      ctx.restore();
+    }
+
+    function drawFrog(f, time) {
+      const bounce = Math.abs(Math.sin(time * 2.5 + f.hop)) * 6;
+      ctx.save();
+      ctx.translate(f.x, f.y - bounce);
+
+      if (f.isGuide) {
+        ctx.font = "700 10px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(10, 18, 36, 0.82)";
+        ctx.beginPath();
+        ctx.roundRect(-26, -32, 52, 14, 7);
+        ctx.fill();
+        ctx.fillStyle = "#95d5b2";
+        ctx.fillText("Rehber", 0, -22);
+      }
+
+      ctx.fillStyle = "rgba(0,0,0,0.3)";
+      ctx.beginPath();
+      ctx.ellipse(0, 6 + bounce, 14, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#52b788";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#74c69d";
+      ctx.beginPath();
+      ctx.arc(-6, -9, 5, 0, Math.PI * 2);
+      ctx.arc(6, -9, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#0b132b";
+      ctx.beginPath();
+      ctx.arc(-6, -9, 2.3, 0, Math.PI * 2);
+      ctx.arc(6, -9, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = f.scarf;
+      ctx.fillRect(-11, 4, 22, 5);
+
+      ctx.restore();
+    }
+
+    function drawChocolate(ch, time) {
+      if (ch.collected) return;
+      const floatY = Math.sin(time * 3.5 + ch.bobPhase) * 3.5;
+
+      ctx.save();
+      ctx.translate(ch.x, ch.y + floatY);
+
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath();
+      ctx.ellipse(0, 9 - floatY, 11, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#5c2c16";
+      ctx.beginPath();
+      ctx.roundRect(-9, -7, 18, 14, 3);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffcf5c";
+      ctx.fillRect(-9, 1, 18, 6);
+
+      ctx.strokeStyle = "#8b4513";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -7);
+      ctx.lineTo(0, 1);
+      ctx.moveTo(-9, -3);
+      ctx.lineTo(9, -3);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawChest(c, isNext, time) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+
+      if (isNext && !c.opened) {
+        const pulse = 1 + 0.12 * Math.sin(time * 5);
+        ctx.strokeStyle = "rgba(255, 207, 92, 0.85)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 8, 28 * pulse, 12 * pulse, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 20, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = c.opened ? "#7c5832" : "#b5651d";
+      ctx.fillRect(-16, -10, 32, 18);
+
+      ctx.fillStyle = c.opened ? "#5c4024" : "#d47a2a";
+      ctx.fillRect(-17, c.opened ? -18 : -14, 34, 8);
+
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(-3, -12, 6, 12);
+
+      ctx.fillStyle = c.opened ? "#14532d" : "#0f172a";
+      ctx.font = "700 11px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${c.index + 1}. ${c.month}`, 0, -24);
+
+      ctx.restore();
+    }
+
+    function drawHabboCharacter(x, y, phase, opts, isZoomedHighlight = false) {
+      const bob = Math.abs(Math.sin(phase)) * 3.5;
+      const legSwing = Math.sin(phase) * 5;
+
+      ctx.save();
+      ctx.translate(x, y - bob);
+
+      if (isZoomedHighlight) {
+        ctx.strokeStyle = "rgba(255, 143, 163, 0.85)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 12 + bob, 20, 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.font = "700 11px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      const labelW = ctx.measureText(opts.name).width + 12;
+      ctx.fillStyle = "rgba(10, 18, 36, 0.78)";
+      ctx.beginPath();
+      ctx.roundRect(-labelW / 2, -52, labelW, 16, 8);
+      ctx.fill();
+
+      ctx.fillStyle = opts.badgeColor;
+      ctx.fillText(opts.name, 0, -40);
+
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, 14 + bob, 14, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = opts.pants;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-4, 4);
+      ctx.lineTo(-4 - legSwing * 0.5, 13);
+      ctx.moveTo(4, 4);
+      ctx.lineTo(4 + legSwing * 0.5, 13);
+      ctx.stroke();
+
+      ctx.fillStyle = opts.shirt;
+      ctx.beginPath();
+      ctx.roundRect(-10, -8, 20, 14, 5);
+      ctx.fill();
+
+      ctx.fillStyle = opts.skin;
+      ctx.beginPath();
+      ctx.roundRect(-11, -28, 22, 21, 8);
+      ctx.fill();
+
+      ctx.fillStyle = opts.hair;
+      ctx.beginPath();
+      ctx.roundRect(-12, -31, 24, 10, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-5, -18, 3, 4);
+      ctx.fillRect(3, -18, 3, 4);
+
+      ctx.fillStyle = "rgba(255, 120, 150, 0.55)";
+      ctx.fillRect(-8, -14, 4, 2.5);
+      ctx.fillRect(5, -14, 4, 2.5);
+
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const time = now / 1000;
+      lastTime = now;
+
+      if (zoomBoostTimer > 0) {
+        zoomBoostTimer = Math.max(0, zoomBoostTimer - dt);
+      }
+      if (complimentTimer > 0) {
+        complimentTimer = Math.max(0, complimentTimer - dt);
+        if (complimentTimer === 0) {
+          complimentBanner.classList.remove("show");
+        }
+      }
+
+      const targetZoom = zoomBoostTimer > 0 ? OMUS_ZOOM : BASE_ZOOM;
+      currentZoom += (targetZoom - currentZoom) * Math.min(1, dt * 6.5);
+
+      let mx = 0, my = 0;
+      if (!isInputBlocked()) {
+        if (keys.left) mx -= 1;
+        if (keys.right) mx += 1;
+        if (keys.up) my -= 1;
+        if (keys.down) my += 1;
+
+        if (mx === 0 && my === 0 && findik.targetPos) {
+          const dx = findik.targetPos.x - findik.x;
+          const dy = findik.targetPos.y - findik.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 6) {
+            mx = dx / dist;
+            my = dy / dist;
+          } else {
+            findik.targetPos = null;
+          }
+        }
+      }
+
+      if (mx !== 0 || my !== 0) {
+        const len = Math.hypot(mx, my);
+        mx /= len;
+        my /= len;
+        findik.x = Math.max(90, Math.min(WORLD_W - 90, findik.x + mx * findik.speed * dt));
+        findik.y = Math.max(360, Math.min(WORLD_H - 90, findik.y + my * findik.speed * dt));
+        findik.walkPhase += dt * 11;
+      } else {
+        findik.walkPhase = 0;
+      }
+
+      const desiredX = findik.x - 22;
+      const desiredY = findik.y + 3;
+      const pDist = Math.hypot(desiredX - omus.x, desiredY - omus.y);
+      if (pDist > 2) {
+        omus.x += (desiredX - omus.x) * Math.min(1, dt * 9);
+        omus.y += (desiredY - omus.y) * Math.min(1, dt * 9);
+        omus.walkPhase += dt * 11;
+      } else {
+        omus.walkPhase = 0;
+      }
+
+      for (const ch of chocolates) {
+        if (!ch.collected) {
+          const dChoco = Math.hypot(findik.x - ch.x, findik.y - ch.y);
+          if (dChoco < 34) {
+            triggerChocolateCompliment(ch);
+          }
+        }
+      }
+
+      nearbyChest = null;
+      for (const c of chests) {
+        if (!c.opened && c.index === currentChestIndex) {
+          const d = Math.hypot(findik.x - c.x, findik.y - c.y);
+          if (d < 56) {
+            nearbyChest = c;
+            break;
+          }
+        }
+      }
+
+      if (!isInputBlocked() && nearbyChest) {
+        openChestBtn.textContent = `${nearbyChest.month} Sandığını Aç`;
+        openChestBtn.classList.add("visible");
+      } else {
+        openChestBtn.classList.remove("visible");
+      }
+
+      for (const s of snowflakes) {
+        s.x += (s.vx + Math.sin(time + s.drift) * 10) * dt;
+        s.y += s.vy * dt;
+        if (s.y > WORLD_H) { s.y = -10; s.x = Math.random() * WORLD_W; }
+        if (s.x < 0) s.x += WORLD_W;
+        if (s.x > WORLD_W) s.x -= WORLD_W;
+      }
+
+      const { camX, camY } = getCamera(currentZoom);
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.save();
+      ctx.scale(currentZoom, currentZoom);
+      ctx.translate(-camX, -camY);
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 420);
+      skyGrad.addColorStop(0, "#050b18");
+      skyGrad.addColorStop(1, "#102247");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, WORLD_W, 420);
+
+      ctx.fillStyle = "#fef9c3";
+      ctx.beginPath();
+      ctx.arc(WORLD_W - 220, 110, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < 65; i++) {
+        const sx = (i * 197) % WORLD_W;
+        const sy = 25 + ((i * 89) % 240);
+        const tw = 0.4 + 0.6 * Math.abs(Math.sin(time * 2 + i));
+        ctx.fillStyle = `rgba(255,255,255,${tw.toFixed(2)})`;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+
+      const snowGrad = ctx.createLinearGradient(0, 320, 0, WORLD_H);
+      snowGrad.addColorStop(0, "#cbd5e1");
+      snowGrad.addColorStop(1, "#e2e8f0");
+      ctx.fillStyle = snowGrad;
+      ctx.fillRect(0, 320, WORLD_W, WORLD_H - 320);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 28;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      chests.forEach((c, idx) => {
+        if (idx === 0) ctx.moveTo(c.x, c.y);
+        else ctx.lineTo(c.x, c.y);
+      });
+      ctx.stroke();
+
+      houses.forEach(drawHouse);
+      trees.forEach((t) => drawDecoratedTree(t, time));
+      frogs.forEach((f) => drawFrog(f, time));
+      chocolates.forEach((ch) => drawChocolate(ch, time));
+      chests.forEach((c) => drawChest(c, c.index === currentChestIndex && !c.opened, time));
+
+      ctx.strokeStyle = "#ffe5ec";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(omus.x + 6, omus.y - 2);
+      ctx.lineTo(findik.x - 6, findik.y - 2);
+      ctx.stroke();
+
+      const chars = [
+        {
+          y: findik.y,
+          draw: () => drawHabboCharacter(findik.x, findik.y, findik.walkPhase, {
+            name: "Findik",
+            badgeColor: "#ff9ebb",
+            skin: "#fde2e4",
+            hair: "#5c2c16",
+            shirt: "#ff6b8b",
+            pants: "#1e293b"
+          }, false)
+        },
+        {
+          y: omus.y,
+          draw: () => drawHabboCharacter(omus.x, omus.y, omus.walkPhase, {
+            name: "Ömüş",
+            badgeColor: "#90e0ef",
+            skin: "#f8d5c2",
+            hair: "#2b2d42",
+            shirt: "#4cc9f0",
+            pants: "#1d3557"
+          }, zoomBoostTimer > 0)
+        }
+      ].sort((a, b) => a.y - b.y);
+      chars.forEach((ch) => ch.draw());
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      for (const s of snowflakes) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      if (gameFinished) {
+        fireworkTimer += dt;
+        if (fireworkTimer > 0.55) {
+          fireworkTimer = 0;
+          spawnFirework();
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vy += 90 * dt;
+        sp.alpha -= dt * 0.65;
+        if (sp.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.alpha);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
