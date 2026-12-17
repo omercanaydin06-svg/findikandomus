@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>2026 Yolculuğu & Latte — Findik & Ömüş</title>
+  <title>2026 Yolculuğu 2.0 — Ömüş, Fındık & Latte</title>
   <style>
     :root {
       --bg-night: #081124;
@@ -516,6 +516,32 @@
       margin-top: 7px;
     }
 
+
+    .love-panel { margin: 0 0 12px; text-align: left; }
+    .love-head { display:flex; justify-content:space-between; color:#ffd6e0; font-size:12px; font-weight:900; margin-bottom:6px; }
+    .love-track { height:13px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:99px; overflow:hidden; }
+    .love-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#ff7096,#ffcf5c); transition:width .35s ease; box-shadow:0 0 12px rgba(255,143,163,.55); }
+    .mini-game-launch { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .mini-game-launch button { border:1px solid rgba(255,207,92,.35); border-radius:13px; padding:10px 6px; color:#fff; background:rgba(255,255,255,.08); font-weight:800; cursor:pointer; }
+    .mini-game-launch button span { display:block; font-size:22px; margin-bottom:3px; }
+    #mini-game-overlay { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(4,8,18,.92); }
+    #mini-game-overlay.active { display:flex; }
+    .mini-game-card { width:min(520px,100%); background:linear-gradient(160deg,#182746,#33223b); border:1px solid rgba(255,255,255,.2); border-radius:24px; padding:16px; text-align:center; box-shadow:0 20px 70px #0009; }
+    .mini-game-top { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:10px; font-weight:900; color:#ffe4a8; }
+    #mini-game-canvas { display:block; width:100%; height:min(54vh,340px); background:linear-gradient(#152b4b,#8aa9c5); border-radius:16px; border:1px solid #ffffff44; touch-action:manipulation; }
+    .mini-game-help { font-size:12px; color:#dbeafe; margin:9px 0; }
+    .mini-game-actions { display:flex; gap:8px; }
+    .mini-game-actions button { flex:1; border:0; border-radius:12px; padding:11px; font-weight:900; cursor:pointer; }
+    #mini-start-btn { background:#ffcf5c; color:#20180a; }
+    #mini-close-btn { background:#ffffff20; color:white; border:1px solid #ffffff35; }
+    .memory-note { margin:12px 0; padding:10px; border-radius:12px; background:rgba(255,207,92,.1); border:1px solid rgba(255,207,92,.25); text-align:left; }
+    .memory-note label { display:block; color:#ffd98a; font-size:11px; font-weight:900; margin:5px 0; }
+    .memory-note input { width:100%; padding:9px; border-radius:9px; border:1px solid #ffffff35; background:#101a30; color:white; user-select:text; }
+    #love-letter-overlay { position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(4,8,18,.94); }
+    #love-letter-overlay.active { display:flex; }
+    .love-letter { width:min(560px,100%); max-height:88vh; overflow:auto; padding:28px 24px; color:#5b352b; background:linear-gradient(135deg,#fff6e9,#ffe0e8); border:5px double #d69a77; border-radius:12px; box-shadow:0 20px 80px #000a; text-align:left; font-family:Georgia,serif; line-height:1.75; }
+    .love-letter h2 { text-align:center; color:#a33d5b; margin-top:0; }
+    .love-letter button { display:block; margin:18px auto 0; border:0; border-radius:30px; padding:10px 24px; background:#a33d5b; color:white; font-weight:800; cursor:pointer; }
     .riddle-options {
       display: flex;
       flex-direction: column;
@@ -826,7 +852,37 @@
         opacity: 1;
       }
     }
-  </style>
+  
+/* ===== 2.0 YENİ ÖZELLİKLER ===== */
+#v2-toolbar{position:fixed;right:12px;top:calc(76px + env(safe-area-inset-top));z-index:18;display:flex;flex-direction:column;gap:7px;max-width:54px}
+.v2-tool{border:1px solid #ffffff35;background:rgba(12,22,44,.9);color:#fff;border-radius:14px;width:48px;height:44px;font-size:19px;box-shadow:0 5px 16px #0005;cursor:pointer;touch-action:manipulation}
+.v2-tool:active,.v2-action:active{transform:scale(.97)}
+#v2-panel{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:12px;background:#030817dd;backdrop-filter:blur(9px)}
+#v2-panel.active{display:flex}
+.v2-card{width:min(720px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(155deg,#172947,#251e3b);border:1px solid #ffffff30;border-radius:24px;padding:17px;box-shadow:0 22px 80px #000b;overscroll-behavior:contain}
+.v2-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.v2-head h2{font-size:21px;margin:0;color:#ffe4a8}.v2-close{border:0;border-radius:12px;background:#ffffff20;color:white;padding:9px 13px;font-weight:800;cursor:pointer}
+.v2-tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 12px}.v2-tab{white-space:nowrap;border:1px solid #ffffff25;background:#ffffff0d;color:#e5e7eb;padding:9px 12px;border-radius:99px;font-weight:800;cursor:pointer}.v2-tab.active{background:#ffcf5c;color:#241a0b;border-color:#ffcf5c}
+.v2-page{display:none}.v2-page.active{display:block}.v2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v2-tile{background:#ffffff0d;border:1px solid #ffffff20;border-radius:16px;padding:13px;text-align:left;min-width:0}.v2-tile strong{display:block;color:#ffe4a8;margin-bottom:5px}.v2-tile p{font-size:12px;line-height:1.45;color:#d4deed;margin:0 0 10px}.v2-action{border:0;border-radius:11px;padding:10px 12px;background:linear-gradient(135deg,#ffcf5c,#f4a261);color:#24190a;font-weight:900;cursor:pointer;width:100%;touch-action:manipulation}.v2-action.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff30}.v2-statline{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 13px}.v2-stat{background:#ffffff12;border:1px solid #ffffff1e;border-radius:12px;padding:9px 12px;font-size:12px;color:#e6edf7}.v2-stat b{color:#ffdc8a}.v2-progress{height:9px;background:#ffffff20;border-radius:99px;overflow:hidden;margin:7px 0}.v2-progress span{display:block;height:100%;background:linear-gradient(90deg,#ff7096,#ffcf5c);border-radius:99px}.v2-note{font-size:12px;color:#cbd5e1;line-height:1.5}.v2-list{display:grid;gap:8px}.v2-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff0d;border:1px solid #ffffff18;border-radius:13px;padding:10px}.v2-row small{display:block;color:#cbd5e1;margin-top:3px}.v2-row button{width:auto;min-width:95px}.v2-scene{border-radius:17px;padding:22px 14px;text-align:center;background:radial-gradient(circle at 50% 20%,#45638c,#14223d 70%);border:1px solid #ffffff25;margin-bottom:10px}.v2-scene .big{font-size:48px}.v2-scene p{margin:8px 0 0;color:#e5edf8;font-size:13px}.v2-game-area{position:relative;height:220px;border-radius:16px;background:linear-gradient(#8db6d2,#e3f1fa);overflow:hidden;touch-action:manipulation;margin:12px 0}.v2-target{position:absolute;border:0;background:transparent;font-size:36px;cursor:pointer;touch-action:manipulation;transform:translate(-50%,-50%)}.v2-input{width:100%;padding:11px;border-radius:11px;border:1px solid #ffffff35;background:#0e1a30;color:white;margin:5px 0 10px;user-select:text}
+@media(max-width:520px){#v2-toolbar{top:auto;bottom:calc(136px + env(safe-area-inset-bottom));right:10px;flex-direction:row;max-width:none}.v2-tool{width:42px;height:40px;font-size:17px}.v2-card{padding:13px;border-radius:19px}.v2-grid{grid-template-columns:1fr 1fr}.v2-tile{padding:10px}.v2-head h2{font-size:18px}}
+@media(max-height:650px){.v2-card{max-height:96dvh}.v2-game-area{height:160px}}
+
+
+/* ===== OYNANABILIR SICAK YUVA ===== */
+#house-world{position:fixed;inset:0;z-index:140;background:#101a2b;display:none;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:8px;touch-action:none}
+#house-world.active{display:flex}
+.house-top{width:min(100%,1000px);display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;font-weight:800}
+.house-top button,.house-action{border:1px solid #ffffff35;background:#263a56;color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;touch-action:manipulation}
+#house-canvas{width:min(100%,1000px);height:auto;max-height:calc(100dvh - 150px);aspect-ratio:8/5;object-fit:contain;background:#18263b;border:3px solid #b98a5c;border-radius:13px;image-rendering:pixelated;box-shadow:0 12px 45px #0009;touch-action:none}
+.house-bottom{width:min(100%,1000px);display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e5e7eb;font-size:12px}
+.house-controls{display:flex;align-items:center;gap:7px;touch-action:none}
+.house-pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}
+.house-pad button{border:1px solid #ffffff35;background:#ffffff20;color:white;border-radius:9px;font-size:18px;font-weight:900;touch-action:none}
+.house-pad .up{grid-column:2}.house-pad .left{grid-column:1;grid-row:2}.house-pad .down{grid-column:2;grid-row:2}.house-pad .right{grid-column:3;grid-row:2}
+.house-action{background:#d99a55;color:#28180d;border:0;min-width:78px}
+#house-hint{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#101827eF;border:1px solid #ffffff30;color:#fff;padding:9px 14px;border-radius:12px;font-size:13px;max-width:90%;text-align:center;pointer-events:none;white-space:normal}
+@media(max-width:600px){#house-world{padding:7px;justify-content:center}.house-top{font-size:13px}.house-top button{padding:8px 10px}#house-canvas{width:100%;max-height:56dvh}.house-bottom{align-items:flex-end}.house-pad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,34px)}.house-pad button{font-size:16px}.house-action{min-width:70px;padding:10px 8px}}
+
+</style>
 </head>
 <body>
   <!-- 0. AYD Studio Giriş Animasyonu -->
@@ -924,6 +980,10 @@
         </div>
       </div>
 
+      <div class="love-panel">
+        <div class="love-head"><span>💗 Latte'nin Sevgi Barı</span><span id="latte-love-value">0 / 100</span></div>
+        <div class="love-track"><div class="love-fill" id="latte-love-fill"></div></div>
+      </div>
       <div class="food-picker-title">Besin Seç (Latte'ye ikram edilecek ürün):</div>
       <div class="food-grid" id="food-grid">
         <button type="button" class="food-item-btn selected" data-food="wet">
@@ -955,10 +1015,33 @@
         <button type="button" class="btn-latte-sec" id="latte-to-journey-btn">❄️ Yolculuk Oyunu</button>
       </div>
 
+      <div class="mini-game-launch">
+        <button type="button" id="open-yarn-game"><span>🧶</span>Tüy Yumak Yakala</button>
+        <button type="button" id="open-choco-game"><span>🍫⭐</span>Çikolata & Yıldız</button>
+      </div>
       <div class="latte-note" id="latte-helper-note">
         Latte'ye dokunarak sevebilirsin! Günde 2 öğün beslendiğinde her gün büyür ve yaşlanır.
       </div>
     </div>
+  </div>
+
+  <div id="mini-game-overlay">
+    <div class="mini-game-card">
+      <div class="mini-game-top"><span id="mini-game-title">🧶 Tüy Yumak Yakalama</span><span id="mini-game-score">Puan: 0 • 30 sn</span></div>
+      <canvas id="mini-game-canvas" width="480" height="340"></canvas>
+      <p class="mini-game-help" id="mini-game-help">Zıplayan tüy yumaklarına ve kalplere dokun!</p>
+      <div class="mini-game-actions"><button id="mini-start-btn">Oyuna Başla</button><button id="mini-close-btn">Kapat</button></div>
+    </div>
+  </div>
+  <div id="love-letter-overlay">
+    <article class="love-letter">
+      <h2>💌 Sana, benim en güzel tesadüfüme…</h2>
+      <p>Bu yolculukta her ay bir sandık, her sandık birlikte biriktirdiğimiz bir anı oldu. Bazen kar yağdı, bazen yol uzadı; ama yan yana olduğumuzda her yer güzelleşti.</p>
+      <p>Seninle geçen sıradan bir gün bile benim için saklamaya değer bir hatıraya dönüşüyor. Gülüşün, sesin, küçücük bir bakışın… Hepsi kalbimde ayrı bir yerde.</p>
+      <p>Bu oyunun sonuna geldik ama seninle biriktirmek istediğim anıların sonu yok. İyi ki varsın Fındığım. Nice mevsimlere, nice yolculuklara, el ele…</p>
+      <p style="text-align:right;font-weight:bold">Seni çok seven,<br>Ömüş ❤️</p>
+      <button id="close-love-letter">Mektubu Kalbime Koy ❤️</button>
+    </article>
   </div>
 
   <!-- 2. Rehber Kurbağa Ekranı -->
@@ -972,7 +1055,8 @@
         <li><strong>Yürüme:</strong> Ekrana dokun, yön tuşlarını veya <strong>WASD / Ok</strong> tuşlarını kullan.</li>
         <li><strong>12 Ay Sandığı:</strong> Sıradaki ay sandığına gidip anılarınızı ve fotoğraflarınızı aç.</li>
         <li><strong>Karlı Bölge Çikolataları:</strong> Karların arasındaki <strong>🍫 çikolataları</strong> topladıkça Ömüş'e yakınlaşacağız ve sana tatlı övgüler gelecek!</li>
-        <li><strong>Latte:</strong> Yavru kediniz Latte'ye Yaş Mama, Normal Mama, Ton Balığı veya Et verip günde 2 öğün besleyerek büyütebilirsiniz.</li>
+        <li><strong>Latte:</strong> Ton balığı favorisi! Sevgi barını doldur, mini oyunları oyna ve büyüdükçe zil, fiyonk ve minderini aç.</li>
+        <li><strong>Özel Duraklar:</strong> Harikalar Diyarı, Süt Mısır Durağı ve İstanbul Boğazı tabelalarını keşfet.</li>
       </ul>
       <div class="dialog-actions">
         <button class="btn-start" id="close-guide-btn">Anladım, Yürüyelim!</button>
@@ -1021,9 +1105,50 @@
     <p class="finale-sub">2026'nın 12 ayı boyunca birlikte biriktirdiğimiz tüm anılara... 🐸✨🎄</p>
     <div class="finale-actions">
       <button class="finale-btn" id="finale-album-btn">Tüm Fotoğrafları Gör</button>
+      <button class="finale-btn" id="open-love-letter-btn">💌 Aşk Mektubunu Aç</button>
       <button class="finale-btn" id="replay-btn">Baştan Oyna</button>
     </div>
   </div>
+
+
+<!-- Oynanabilir ortak ev -->
+<div id="house-world" aria-label="Ömüş, Fındık ve Latte'nin evi">
+ <div class="house-top"><span>🏡 Bizim Küçük Evimiz</span><button id="house-exit">← Ev menüsüne dön</button></div>
+ <canvas id="house-canvas" width="960" height="600" aria-label="Ev içinde hareket alanı"></canvas>
+ <div id="house-hint">WASD / ok tuşlarıyla yürü. E veya ETKİLEŞİM ile yakındaki eşyalara dokun.</div>
+ <div class="house-bottom"><span id="house-room-label">🛋️ Salon</span><div class="house-controls">
+  <div class="house-pad"><button class="up" data-house-dir="up">▲</button><button class="left" data-house-dir="left">◀</button><button class="down" data-house-dir="down">▼</button><button class="right" data-house-dir="right">▶</button></div>
+  <button class="house-action" id="house-interact">✨ Etkileşim</button>
+ </div></div>
+</div>
+
+<!-- 2.0 Hızlı erişim -->
+<nav id="v2-toolbar" aria-label="Oyun menüsü">
+ <button class="v2-tool" id="v2-home-open" title="Ortak ev" aria-label="Ortak ev">🏡</button>
+ <button class="v2-tool" id="v2-quest-open" title="Görevler" aria-label="Görevler">📜</button>
+ <button class="v2-tool" id="v2-date-open" title="Randevular" aria-label="Randevular">💞</button>
+ <button class="v2-tool" id="v2-save-open" title="Kayıt ve albüm" aria-label="Kayıt ve albüm">💾</button>
+</nav>
+<div id="v2-panel" role="dialog" aria-modal="true" aria-label="Yolculuk 2.0 menüsü">
+ <section class="v2-card">
+  <header class="v2-head"><h2 id="v2-title">🏡 Bizim Küçük Evimiz</h2><button class="v2-close" id="v2-close">Kapat ✕</button></header>
+  <div class="v2-tabs">
+   <button class="v2-tab active" data-tab="home">🏡 Evimiz</button><button class="v2-tab" data-tab="quests">📜 Görevler</button><button class="v2-tab" data-tab="dates">💞 Randevu</button><button class="v2-tab" data-tab="games">🎮 Etkinlik</button><button class="v2-tab" data-tab="album">📸 Anı defteri</button><button class="v2-tab" data-tab="settings">⚙️ Kayıt</button>
+  </div>
+  <div class="v2-page active" id="v2-page-home">
+   <div class="v2-scene"><div class="big">🏡❄️🐈</div><h3>Ömüş, Fındık & Latte'nin Evi</h3><p>Birlikte kurduğunuz sıcacık yuvanız. Sevgi puanlarıyla evinizi güzelleştirin.</p></div>
+   <button class="v2-action" id="house-enter" style="margin:0 0 12px;background:linear-gradient(135deg,#ffd27b,#e79b61);font-size:15px">🚪 Evimize Gir — Birlikte Dolaşalım!</button>
+   <div class="v2-statline"><div class="v2-stat">💗 Sevgi puanı: <b id="v2-coins">0</b></div><div class="v2-stat">🪴 Açılan eşya: <b id="v2-owned">0</b></div><div class="v2-stat">🐾 Latte: <b id="v2-latte-stage">Yavru</b></div></div>
+   <div class="v2-grid" id="v2-decor-grid"></div>
+   <p class="v2-note">İpucu: Görevleri tamamlayarak sevgi puanı kazan. Eşyaları satın alıp evine ekle. İlerleme bu cihazda otomatik saklanır.</p>
+  </div>
+  <div class="v2-page" id="v2-page-quests"><div class="v2-statline"><div class="v2-stat">Bugünün hediyesi: <b id="v2-daily-status">Hazır</b></div><div class="v2-stat">Tamamlanan görev: <b id="v2-quest-count">0 / 4</b></div></div><div class="v2-list" id="v2-quest-list"></div><button class="v2-action" id="v2-daily-claim" style="margin-top:10px">🎁 Günlük hediyeni al</button></div>
+  <div class="v2-page" id="v2-page-dates"><div class="v2-scene"><div class="big">🌌💑</div><h3>Birlikte Bir Gün</h3><p>Bir randevu seçin. Her etkinlik size özel bir hatıra ve sevgi puanı kazandırır.</p></div><div class="v2-grid" id="v2-date-grid"></div><p class="v2-note" id="v2-date-memory">Henüz randevu anısı yok.</p></div>
+  <div class="v2-page" id="v2-page-games"><div class="v2-scene"><div class="big">⛄🎣⛸️</div><h3>Kış Festivali</h3><p>Mini etkinliklerde hedeflere dokun, puan topla ve sevgi kazan!</p></div><div class="v2-grid" id="v2-game-grid"></div><div id="v2-game-play" style="display:none"><div class="v2-statline"><div class="v2-stat" id="v2-game-score">Puan: 0</div><div class="v2-stat" id="v2-game-clock">Süre: 20 sn</div></div><div class="v2-game-area" id="v2-game-area"><button class="v2-target" id="v2-target">❄️</button></div><p class="v2-note" id="v2-game-instructions">Hedefe dokun!</p><button class="v2-action secondary" id="v2-game-stop">Etkinliği bitir</button></div></div>
+  <div class="v2-page" id="v2-page-album"><div class="v2-statline"><div class="v2-stat">📦 Açılan anı sandığı: <b id="v2-chests">0 / 12</b></div><div class="v2-stat">✨ Toplanan çikolata: <b id="v2-chocolates">0</b></div></div><div class="v2-scene"><div class="big">📖💌</div><h3>Birlikte yazdığımız hikâye</h3><p>Her sandık bir ay, her ay bir başka güzel anı.</p></div><button class="v2-action" id="v2-open-old-album">Mevcut fotoğraf albümünü aç</button><button class="v2-action secondary" id="v2-photo-capture" style="margin-top:8px">📸 Şu anın fotoğrafını çek</button><div id="v2-photo-result" class="v2-note" style="margin-top:10px"></div><textarea class="v2-input" id="v2-journal" rows="3" placeholder="Bugünün küçük notunu buraya yaz..."></textarea><button class="v2-action" id="v2-journal-save">Notu anı defterine kaydet</button></div>
+  <div class="v2-page" id="v2-page-settings"><div class="v2-tile"><strong>💾 Otomatik kayıt</strong><p>Oyun ilerlemen bu tarayıcıda otomatik saklanır. Tarayıcı verilerini temizlersen kayıt silinebilir.</p><button class="v2-action" id="v2-export">Kayıt dosyasını dışa aktar</button><button class="v2-action secondary" id="v2-import-trigger" style="margin-top:8px">Kayıt dosyasını içe aktar</button><input type="file" id="v2-import-file" accept="application/json,.json" hidden></div><div class="v2-tile" style="margin-top:10px"><strong>🌙 Oyun konforu</strong><p>Oyun müziğini üstteki müzik düğmesinden açıp kapatabilirsin. Telefonlarda ses, ilk dokunuştan sonra başlar.</p><button class="v2-action secondary" id="v2-reward-info">Günlük ödül sistemi hakkında</button></div><p class="v2-note">Bu oyun internet bağlantısı olmadan da temel özellikleriyle çalışır. Fotoğraf dosyaları varsa HTML dosyasıyla aynı klasördeki <b>fotolar</b> klasöründe tutulmalıdır.</p></div>
+ </section>
+</div>
 
   <script>
     const STORAGE_KEY = "findik_omus_2026_save_v1";
@@ -1114,7 +1239,12 @@
       happyTimer: 0,
       eatingTimer: 0,
       petBubbleTimer: 0,
-      petReactionText: "Mır mır~ 🐾"
+      petReactionText: "Mır mır~ 🐾",
+      love: 0,
+      purrPlayedAt: 0,
+      yarnRecord: 0,
+      starRecord: 0,
+      memoryNotes: {}
     };
 
     function getLatteGrowthStage(ageDays) {
@@ -1348,7 +1478,19 @@
         toggle,
         onChocolate: () => playChime([587.33, 783.99, 1046.5], 0.065),
         onChestOpen: () => playChime([523.25, 659.25, 783.99, 1046.5], 0.09),
-        onFinale: () => playChime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.12)
+        onFinale: () => playChime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.12),
+        onPurr: () => {
+          if (!enabled) return;
+          const ac = ensureContext();
+          if (!ac || !masterGain) return;
+          const osc = ac.createOscillator(), gain = ac.createGain();
+          osc.type = "sawtooth"; osc.frequency.setValueAtTime(48, ac.currentTime);
+          osc.frequency.linearRampToValueAtTime(62, ac.currentTime + 0.45);
+          gain.gain.setValueAtTime(0.0001, ac.currentTime);
+          gain.gain.linearRampToValueAtTime(0.055, ac.currentTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.72);
+          osc.connect(gain); gain.connect(masterGain); osc.start(); osc.stop(ac.currentTime + 0.75);
+        }
       };
     })();
 
@@ -1381,6 +1523,17 @@
     const latteNextDayBtn = document.getElementById("latte-next-day-btn");
     const latteToJourneyBtn = document.getElementById("latte-to-journey-btn");
     const latteHelperNote = document.getElementById("latte-helper-note");
+    const latteLoveValue = document.getElementById("latte-love-value");
+    const latteLoveFill = document.getElementById("latte-love-fill");
+    const miniOverlay = document.getElementById("mini-game-overlay");
+    const miniCanvas = document.getElementById("mini-game-canvas");
+    const miniCtx = miniCanvas.getContext("2d");
+    const miniTitle = document.getElementById("mini-game-title");
+    const miniScore = document.getElementById("mini-game-score");
+    const miniHelp = document.getElementById("mini-game-help");
+    const miniStartBtn = document.getElementById("mini-start-btn");
+    const miniCloseBtn = document.getElementById("mini-close-btn");
+    const loveLetterOverlay = document.getElementById("love-letter-overlay");
 
     const guideOverlay = document.getElementById("guide-overlay");
     const guideBtn = document.getElementById("guide-btn");
@@ -1531,7 +1684,11 @@
             feedsToday: latteState.feedsToday,
             selectedFood: latteState.selectedFood,
             bowlFoodId: latteState.bowlFoodId,
-            lastDateKey: latteState.lastDateKey
+            lastDateKey: latteState.lastDateKey,
+            love: latteState.love,
+            yarnRecord: latteState.yarnRecord,
+            starRecord: latteState.starRecord,
+            memoryNotes: latteState.memoryNotes
           },
           journey: {
             openedMonths: chests.map((c) => c.opened),
@@ -1561,6 +1718,10 @@
           }
           latteState.bowlFoodId = data.latte.bowlFoodId || null;
           latteState.lastDateKey = data.latte.lastDateKey || getTodayDateKey();
+          latteState.love = Math.max(0, Math.min(100, Number(data.latte.love) || 0));
+          latteState.yarnRecord = Number(data.latte.yarnRecord) || 0;
+          latteState.starRecord = Number(data.latte.starRecord) || 0;
+          latteState.memoryNotes = data.latte.memoryNotes || {};
         }
 
         if (data.journey) {
@@ -1639,6 +1800,8 @@
       latteStatusSub.textContent = stage.desc;
       latteFeedCount.textContent = `${latteState.feedsToday} / 2 Öğün`;
       latteGrowthVal.textContent = `${latteState.ageDays} Yaş Günü`;
+      latteLoveValue.textContent = `${latteState.love} / 100`;
+      latteLoveFill.style.width = `${latteState.love}%`;
 
       if (latteState.feedsToday < 2) {
         feedLatteBtn.disabled = false;
@@ -1658,13 +1821,15 @@
 
       const food = FOOD_CATALOG[latteState.selectedFood] || FOOD_CATALOG.wet;
       latteState.feedsToday += 1;
+      latteState.love = Math.min(100, latteState.love + (food.id === "tuna" ? 22 : 8));
       latteState.lastFoodId = food.id;
       latteState.bowlFoodId = food.id;
       latteState.happyTimer = 2.6;
       latteState.eatingTimer = 2.2;
       latteState.petBubbleTimer = 2.6;
-      latteState.petReactionText = `${food.emoji} Nam nam! ${food.label} harika!`;
+      latteState.petReactionText = food.id === "tuna" ? "En sevdiğim! 🐟💗" : `${food.emoji} Nam nam! ${food.label} harika!`;
       GameAudio.onChocolate();
+      if (food.id === "tuna") showBanner("🐟 Latte'nin favorisi! +22 sevgi ve kalp kazandın! 💗", 3.5);
 
       if (latteState.feedsToday === 1) {
         showBanner(`🐱 Latte ${food.label} yedi ve suyunu içti! (1/2 öğün)`, 3.2);
@@ -1699,10 +1864,12 @@
     latteCanvas.addEventListener("click", () => {
       GameAudio.startMusic();
       latteState.happyTimer = 2.0;
+      latteState.love = Math.min(100, latteState.love + 2);
       latteState.petBubbleTimer = 2.0;
       const phrases = ["Mır mır~ ♥", "Sev beni! 🐾", "Latte mutlu! ✨", "Kuyruğum sallanıyor!"];
       latteState.petReactionText = phrases[Math.floor(Math.random() * phrases.length)];
       GameAudio.onChocolate();
+      updateLatteUI(); saveProgress();
     });
 
     function openLatteScreen() {
@@ -1725,6 +1892,59 @@
       gameExited = false;
       updateHUD();
     });
+
+    // İki dokunmatik mini oyun: skorlar ve sevgi kalıcıdır.
+    let miniMode = "yarn", miniRunning = false, miniScoreValue = 0, miniTimeLeft = 30;
+    let miniItems = [], miniLastFrame = 0, miniSpawn = 0, miniRaf = 0;
+    function openMiniGame(mode) {
+      miniMode = mode; miniRunning = false; miniScoreValue = 0; miniTimeLeft = 30;
+      miniItems = []; miniTitle.textContent = mode === "yarn" ? "🧶 Tüy Yumak Yakalama" : "🍫⭐ Karlı Gece Çikolata & Yıldız";
+      miniHelp.textContent = mode === "yarn" ? "Zıplayan tüy yumaklarına ve kalplere dokun. Kalpler daha çok puan verir!" : "Düşen çikolatalara ve yıldızlara dokun. Yıldızlar çift puan!";
+      miniScore.textContent = "Puan: 0 • 30 sn"; miniStartBtn.textContent = "Oyuna Başla";
+      miniOverlay.classList.add("active"); drawMiniScene();
+    }
+    function drawMiniScene() {
+      const w=miniCanvas.width,h=miniCanvas.height;
+      const g=miniCtx.createLinearGradient(0,0,0,h); g.addColorStop(0,"#102344");g.addColorStop(1,"#dbeafe");
+      miniCtx.fillStyle=g;miniCtx.fillRect(0,0,w,h);
+      for(let i=0;i<55;i++){miniCtx.fillStyle="rgba(255,255,255,.8)";miniCtx.fillRect((i*83)%w,(i*47)%h,2,2);}
+      miniItems.forEach(it=>{miniCtx.font="34px sans-serif";miniCtx.textAlign="center";miniCtx.fillText(it.emoji,it.x,it.y);});
+      if(!miniRunning){miniCtx.fillStyle="rgba(5,12,28,.55)";miniCtx.fillRect(0,0,w,h);miniCtx.fillStyle="#fff";miniCtx.font="bold 20px sans-serif";miniCtx.fillText("Hazırsan başlayalım! 💗",w/2,h/2);}
+    }
+    function finishMiniGame() {
+      miniRunning=false; cancelAnimationFrame(miniRaf);
+      if(miniMode==="yarn") latteState.yarnRecord=Math.max(latteState.yarnRecord,miniScoreValue);
+      else latteState.starRecord=Math.max(latteState.starRecord,miniScoreValue);
+      const gain=Math.min(35,Math.floor(miniScoreValue/2));
+      latteState.love=Math.min(100,latteState.love+gain);
+      latteState.happyTimer=3;latteState.petBubbleTimer=3;latteState.petReactionText=`Harikasın! +${gain} sevgi 💗`;
+      miniHelp.textContent=`Süre bitti! ${miniScoreValue} puan kazandın. +${gain} sevgi Latte'ye ulaştı!`;
+      miniStartBtn.textContent="Tekrar Oyna";updateLatteUI();saveProgress();drawMiniScene();
+    }
+    function miniLoop(ts) {
+      if(!miniRunning)return;
+      const dt=Math.min(.05,(ts-miniLastFrame)/1000||0);miniLastFrame=ts;miniTimeLeft-=dt;miniSpawn+=dt;
+      if(miniSpawn>.58){miniSpawn=0;miniItems.push({x:30+Math.random()*(miniCanvas.width-60),y:miniMode==="yarn"?miniCanvas.height-25: -25,vy:miniMode==="yarn"?-(100+Math.random()*100):(100+Math.random()*120),vx:(Math.random()-.5)*90,emoji:miniMode==="yarn"?(Math.random()<.25?"💗":"🧶"):(Math.random()<.35?"⭐":"🍫"),r:25});}
+      miniItems.forEach(it=>{it.y+=it.vy*dt;it.x+=it.vx*dt;if(miniMode==="yarn"&&it.y<45)it.vy=Math.abs(it.vy);});
+      miniItems=miniItems.filter(it=>it.y<miniCanvas.height+45&&it.y>-60&&it.x>-40&&it.x<miniCanvas.width+40);
+      miniScore.textContent=`Puan: ${miniScoreValue} • ${Math.max(0,Math.ceil(miniTimeLeft))} sn`;
+      drawMiniScene();
+      if(miniTimeLeft<=0){finishMiniGame();return;}
+      miniRaf=requestAnimationFrame(miniLoop);
+    }
+    function startMiniGame(){miniRunning=true;miniScoreValue=0;miniTimeLeft=30;miniItems=[];miniSpawn=1;miniLastFrame=performance.now();miniStartBtn.textContent="Oyun Devam Ediyor";miniLoop(miniLastFrame);}
+    function hitMiniItem(e){
+      if(!miniRunning)return;const r=miniCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*miniCanvas.width/r.width,y=(e.clientY-r.top)*miniCanvas.height/r.height;
+      let best=-1,dist=999;miniItems.forEach((it,i)=>{const d=Math.hypot(it.x-x,it.y-y);if(d<it.r&&d<dist){best=i;dist=d;}});
+      if(best>=0){const it=miniItems.splice(best,1)[0];miniScoreValue+=it.emoji==="💗"||it.emoji==="⭐"?3:1;GameAudio.onChocolate();miniScore.textContent=`Puan: ${miniScoreValue} • ${Math.ceil(miniTimeLeft)} sn`;}
+    }
+    miniCanvas.addEventListener("pointerdown",hitMiniItem);
+    miniStartBtn.addEventListener("click",startMiniGame);
+    miniCloseBtn.addEventListener("click",()=>{miniRunning=false;cancelAnimationFrame(miniRaf);miniOverlay.classList.remove("active");updateLatteUI();});
+    document.getElementById("open-yarn-game").addEventListener("click",()=>openMiniGame("yarn"));
+    document.getElementById("open-choco-game").addEventListener("click",()=>openMiniGame("star"));
+    document.getElementById("open-love-letter-btn").addEventListener("click",()=>loveLetterOverlay.classList.add("active"));
+    document.getElementById("close-love-letter").addEventListener("click",()=>loveLetterOverlay.classList.remove("active"));
 
     function openRiddleModal(chestIdx, entry) {
       activeRiddleChestIdx = chestIdx;
@@ -1949,6 +2169,7 @@
     function renderPhotoModal(item, index) {
       modalMonth.textContent = `${item.month.toUpperCase()} 2026 (${index + 1}/12)`;
       modalCaption.textContent = item.note;
+      document.querySelectorAll(".memory-note").forEach(el => el.remove());
       modalFrame.innerHTML = "";
 
       if (item.photo && item.photo.trim() !== "") {
@@ -1972,6 +2193,15 @@
         modalFrame.appendChild(ph);
       }
 
+      const noteBox = document.createElement("div");
+      noteBox.className = "memory-note";
+      noteBox.innerHTML = `<label>📍 O Gün</label><div>${item.note || "Bu günün hikâyesi..."}</div><label>💌 Küçük Not</label>`;
+      const noteInput = document.createElement("input");
+      noteInput.type = "text"; noteInput.maxLength = 140; noteInput.placeholder = "Bu anıya küçük bir not bırak...";
+      noteInput.value = latteState.memoryNotes[index] || "";
+      noteInput.addEventListener("input", () => { latteState.memoryNotes[index] = noteInput.value; saveProgress(); });
+      noteBox.appendChild(noteInput);
+      modalCaption.insertAdjacentElement("afterend", noteBox);
       photoModal.classList.add("active");
     }
 
@@ -2220,6 +2450,14 @@
 
       targetCtx.restore();
 
+      // Büyümeyle açılan kişisel aksesuarlar
+      const age = latteState.ageDays;
+      if (age >= 2) {
+        targetCtx.fillStyle = "#ffd166"; targetCtx.beginPath(); targetCtx.arc(0, -13, 3.2, 0, Math.PI * 2); targetCtx.fill();
+        targetCtx.strokeStyle = "#f6c453"; targetCtx.lineWidth = 1.4; targetCtx.stroke();
+        targetCtx.font = "10px sans-serif"; targetCtx.textAlign = "center"; targetCtx.fillText("🔔", 0, -17);
+      }
+      if (age >= 4) { targetCtx.font = "15px sans-serif"; targetCtx.fillText("🎀", 0, -30); }
       if (isHappy) {
         targetCtx.fillStyle = "#ff8fa3";
         targetCtx.font = "800 13px -apple-system, sans-serif";
@@ -2295,6 +2533,11 @@
       latteCtx.fill();
 
       const stage = getLatteGrowthStage(latteState.ageDays);
+      if (latteState.ageDays >= 1) {
+        latteCtx.fillStyle = "#f7a8c4"; latteCtx.beginPath();
+        latteCtx.ellipse(w * 0.63, h * 0.77, 53, 12, 0, 0, Math.PI * 2); latteCtx.fill();
+        latteCtx.strokeStyle = "#ffe5ef"; latteCtx.lineWidth = 2; latteCtx.stroke();
+      }
       drawLatteCat(
         latteCtx,
         w * 0.63,
@@ -2382,6 +2625,24 @@
       ctx.fill();
 
       ctx.restore();
+    }
+
+    function drawSpecialStops(time) {
+      const stops = [
+        { chest: 2, title: "Harikalar Diyarı", emoji: "🎠" },
+        { chest: 6, title: "Süt Mısır Durağı", emoji: "🌽" },
+        { chest: 10, title: "İstanbul Boğazı", emoji: "🌉" }
+      ];
+      stops.forEach(st => {
+        const c=chests[st.chest], pulse=1+Math.sin(time*3)*.035;
+        ctx.save();ctx.translate(c.x+72,c.y-34);ctx.scale(pulse,pulse);
+        ctx.fillStyle="rgba(15,23,42,.88)";ctx.beginPath();ctx.roundRect(-65,-23,130,34,9);ctx.fill();
+        ctx.strokeStyle="#f7d794";ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle="#fff1c2";ctx.font="bold 10px -apple-system,sans-serif";ctx.textAlign="center";
+        ctx.fillText(`${st.emoji} ${st.title}`,0,-2);
+        ctx.fillStyle="#7c4a24";ctx.fillRect(-3,11,6,25);
+        ctx.restore();
+      });
     }
 
     function drawHouse(h) {
@@ -2614,6 +2875,10 @@
       if (latteState.petBubbleTimer > 0) {
         latteState.petBubbleTimer = Math.max(0, latteState.petBubbleTimer - dt);
       }
+      if (latteState.love >= 100 && time - latteState.purrPlayedAt > 5) {
+        GameAudio.onPurr(); latteState.purrPlayedAt = time;
+        latteState.petReactionText = "Mrrrrr~ 💗"; latteState.petBubbleTimer = 1.8;
+      }
 
       if (zoomBoostTimer > 0) {
         zoomBoostTimer = Math.max(0, zoomBoostTimer - dt);
@@ -2769,6 +3034,7 @@
       frogs.forEach((f) => drawFrog(f, time));
       chocolates.forEach((ch) => drawChocolate(ch, time));
       chests.forEach((c) => drawChest(c, c.index === currentChestIndex && !c.opened, time));
+      drawSpecialStops(time);
 
       ctx.strokeStyle = "#ffe5ec";
       ctx.lineWidth = 3.5;
@@ -2868,12 +3134,194 @@
       requestAnimationFrame(loop);
     }
 
+
+
+    // ===== YOLCULUK 2.0 EK SİSTEMLERİ =====
+    const V2_KEY = "findik_omus_2026_v2_save";
+    const v2Today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    const V2_DECOR = [
+      {id:"sofa",name:"Yumuşacık koltuk",emoji:"🛋️",cost:20,desc:"Birlikte film geceleri için."},
+      {id:"fire",name:"Şömine",emoji:"🔥",cost:35,desc:"Karlı gecelerde sıcacık."},
+      {id:"tree",name:"Işıklı yılbaşı ağacı",emoji:"🎄",cost:25,desc:"Evinizin neşesi."},
+      {id:"bed",name:"Latte yatağı",emoji:"🧺",cost:30,desc:"Latte'ye özel uyku köşesi."},
+      {id:"plant",name:"Minik bitki",emoji:"🪴",cost:15,desc:"Evinize biraz yeşillik."},
+      {id:"stars",name:"Yıldız projektörü",emoji:"🌟",cost:45,desc:"Tavanınızda yıldızlar."},
+      {id:"photo",name:"Birlikte fotoğraf",emoji:"🖼️",cost:20,desc:"En sevdiğiniz anı duvarda."},
+      {id:"cattoy",name:"Latte oyun seti",emoji:"🧶",cost:18,desc:"Oyun zamanı başlasın."}
+    ];
+    const V2_DATES = [
+      {id:"cocoa",title:"Sıcak çikolata",emoji:"☕",desc:"Küçük bir kafede, cam kenarında."},
+      {id:"lake",title:"Göl kenarında yürüyüş",emoji:"🌲",desc:"Kar taneleri eşliğinde el ele."},
+      {id:"stars",title:"Yıldızları izleme",emoji:"🌌",desc:"Battaniye, sessizlik ve siz."},
+      {id:"cinema",title:"Evde film gecesi",emoji:"🍿",desc:"Şömine karşısında battaniye keyfi."},
+      {id:"train",title:"Küçük tren yolculuğu",emoji:"🚂",desc:"Bilinmeyen güzel bir yere doğru."},
+      {id:"picnic",title:"Karlı piknik",emoji:"🧺",desc:"Termosta çay ve tatlı bir sohbet."}
+    ];
+    const V2_GAMES = [
+      {id:"snow",title:"Kartopu savaşı",emoji:"⛄",desc:"20 saniyede kar hedeflerini yakala!",target:"❄️",help:"Hareket eden kar tanelerine dokun!"},
+      {id:"fish",title:"Buzda balık tutma",emoji:"🎣",desc:"Balıklar görünür görünmez dokun!",target:"🐟",help:"Balıklara dokun, buz parçalarını es geç!"},
+      {id:"skate",title:"Buz pateni",emoji:"⛸️",desc:"Yıldızları toplayıp rekor kır!",target:"⭐",help:"Yıldızlara dokunarak puan topla!"}
+    ];
+    let v2 = {coins:25,owned:[],dates:[],journal:"",dailyDate:"",questDate:"",quests:[],best:{snow:0,fish:0,skate:0},lastGame:null};
+    try { const saved=JSON.parse(localStorage.getItem(V2_KEY)||"null"); if(saved&&typeof saved==="object") v2={...v2,...saved}; } catch(e){}
+    const v2Panel=document.getElementById("v2-panel");
+    let v2GameTimer=null,v2GameScore=0,v2GameLeft=20,v2GameMode=null,v2GameRunning=false;
+    const v2Missions=[
+      {id:"home",name:"Evimize göz at",desc:"Ortak ev menüsünü aç ve eşyalarımıza bak.",reward:8},
+      {id:"date",name:"Bir randevu seç",desc:"Birlikte yapılacak bir etkinlik belirle.",reward:10},
+      {id:"play",name:"Kış festivaline katıl",desc:"Bir mini etkinliği tamamla.",reward:12},
+      {id:"latte",name:"Latte'ye sevgi göster",desc:"Latte ekranında onu besle veya sev.",reward:10}
+    ];
+    function v2Save(){try{localStorage.setItem(V2_KEY,JSON.stringify(v2));}catch(e){showBanner("Kayıt alanı dolu olabilir.");}}
+    function v2ClaimQuest(id){if(v2.questDate!==v2Today()){v2.questDate=v2Today();v2.quests=[];}if(v2.quests.includes(id))return;const q=v2Missions.find(x=>x.id===id);if(!q)return;v2.quests.push(id);v2.coins+=q.reward;v2Save();v2Render();showBanner(`Görev tamamlandı! +${q.reward} sevgi puanı 💗`);}
+    function v2Daily(){if(v2.dailyDate===v2Today()){showBanner("Bugünün hediyesini zaten aldın. Yarın yine bekleriz! 🎁");return;}v2.dailyDate=v2Today();v2.coins+=10;v2Save();v2Render();showBanner("Günlük hediye: +10 sevgi puanı! 💗");}
+    function v2Switch(tab){document.querySelectorAll(".v2-tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".v2-page").forEach(p=>p.classList.toggle("active",p.id===`v2-page-${tab}`));const titles={home:"🏡 Bizim Küçük Evimiz",quests:"📜 Günlük Görevler",dates:"💞 Birlikte Bir Gün",games:"🎮 Kış Festivali",album:"📸 Anı Defteri",settings:"⚙️ Kayıt ve Ayarlar"};document.getElementById("v2-title").textContent=titles[tab]||"Yolculuk 2.0";if(tab==="games")v2RenderGames();}
+    function v2Open(tab="home"){v2Panel.classList.add("active");v2Switch(tab);v2Render();if(tab==="home")v2ClaimQuest("home");}
+    function v2Close(){v2Panel.classList.remove("active");v2StopGame(false);}
+    function v2Render(){
+      document.getElementById("v2-coins").textContent=v2.coins;document.getElementById("v2-owned").textContent=v2.owned.length;
+      const st=getLatteGrowthStage(latteState.ageDays);document.getElementById("v2-latte-stage").textContent=st.title||"Minik dost";
+      const decor=document.getElementById("v2-decor-grid");decor.innerHTML="";
+      V2_DECOR.forEach(item=>{const owned=v2.owned.includes(item.id);const el=document.createElement("div");el.className="v2-tile";el.innerHTML=`<strong>${item.emoji} ${item.name}</strong><p>${item.desc}</p><button class="v2-action ${owned?"secondary":""}" data-decor="${item.id}" ${!owned&&v2.coins<item.cost?"disabled":""}>${owned?"✓ Evimizde var":"Al • 💗 "+item.cost}</button>`;decor.appendChild(el);});
+      decor.querySelectorAll("[data-decor]").forEach(b=>b.addEventListener("click",()=>{const it=V2_DECOR.find(x=>x.id===b.dataset.decor);if(!it||v2.owned.includes(it.id)||v2.coins<it.cost)return;v2.coins-=it.cost;v2.owned.push(it.id);v2Save();v2Render();showBanner(`${it.name} evinize eklendi! 🏡`);v2ClaimQuest("home");}));
+      if(v2.questDate!==v2Today()){v2.questDate=v2Today();v2.quests=[];v2Save();}
+      document.getElementById("v2-quest-count").textContent=`${v2.quests.length} / ${v2Missions.length}`;document.getElementById("v2-daily-status").textContent=v2.dailyDate===v2Today()?"Alındı ✓":"Hazır 🎁";document.getElementById("v2-daily-claim").disabled=v2.dailyDate===v2Today();
+      const ql=document.getElementById("v2-quest-list");ql.innerHTML="";v2Missions.forEach(q=>{const done=v2.quests.includes(q.id);const row=document.createElement("div");row.className="v2-row";row.innerHTML=`<div><b>${done?"✅":"⭐"} ${q.name}</b><small>${q.desc} • +${q.reward} puan</small></div><button class="v2-action ${done?"secondary":""}" data-quest="${q.id}" ${done?"disabled":""}>${done?"Tamamlandı":"Tamamla"}</button>`;ql.appendChild(row);});ql.querySelectorAll("[data-quest]").forEach(b=>b.addEventListener("click",()=>v2ClaimQuest(b.dataset.quest)));
+      const dg=document.getElementById("v2-date-grid");dg.innerHTML="";V2_DATES.forEach(d=>{const el=document.createElement("div");el.className="v2-tile";el.innerHTML=`<strong>${d.emoji} ${d.title}</strong><p>${d.desc}</p><button class="v2-action" data-date="${d.id}">${v2.dates.includes(d.id)?"Yeniden hatırla":"Bu randevuyu seç"}</button>`;dg.appendChild(el);});dg.querySelectorAll("[data-date]").forEach(b=>b.addEventListener("click",()=>{const d=V2_DATES.find(x=>x.id===b.dataset.date);const isNew=!v2.dates.includes(d.id);if(isNew){v2.dates.push(d.id);v2.coins+=5;}v2Save();document.getElementById("v2-date-memory").textContent=`💗 Seçilen anı: ${d.emoji} ${d.title} — ${d.desc}`;showBanner(isNew?"Randevu anısı deftere eklendi! +5 puan 💞":"Bu güzel anı zaten defterinizde. 💞");v2ClaimQuest("date");v2Render();}));
+      document.getElementById("v2-chests").textContent=`${chests.filter(c=>c.opened).length} / 12`;document.getElementById("v2-chocolates").textContent=chocolates.filter(c=>c.collected).length;document.getElementById("v2-journal").value=v2.journal||"";
+      v2RenderGames();
+    }
+    function v2RenderGames(){const grid=document.getElementById("v2-game-grid");if(!grid)return;grid.innerHTML="";V2_GAMES.forEach(g=>{const el=document.createElement("div");el.className="v2-tile";el.innerHTML=`<strong>${g.emoji} ${g.title}</strong><p>${g.desc}<br>Rekor: ${v2.best[g.id]||0}</p><button class="v2-action" data-game="${g.id}">Başla</button>`;grid.appendChild(el);});grid.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>v2StartGame(b.dataset.game)));}
+    function v2StartGame(id){v2StopGame(false);v2GameMode=V2_GAMES.find(g=>g.id===id);if(!v2GameMode)return;v2GameScore=0;v2GameLeft=20;v2GameRunning=true;document.getElementById("v2-game-play").style.display="block";document.getElementById("v2-game-instructions").textContent=v2GameMode.help;v2MoveTarget();v2UpdateGame();v2GameTimer=setInterval(()=>{v2GameLeft--;v2UpdateGame();if(v2GameLeft<=0)v2StopGame(true);},1000);}
+    function v2MoveTarget(){const area=document.getElementById("v2-game-area"),target=document.getElementById("v2-target");const r=area.getBoundingClientRect();target.textContent=v2GameMode.target;target.style.left=(24+Math.random()*Math.max(1,r.width-48))+"px";target.style.top=(24+Math.random()*Math.max(1,r.height-48))+"px";}
+    function v2UpdateGame(){document.getElementById("v2-game-score").textContent=`Puan: ${v2GameScore}`;document.getElementById("v2-game-clock").textContent=`Süre: ${v2GameLeft} sn`;}
+    function v2StopGame(finished){if(v2GameTimer){clearInterval(v2GameTimer);v2GameTimer=null;}if(!v2GameRunning&&!finished)return;v2GameRunning=false;if(finished&&v2GameMode){const id=v2GameMode.id;v2.best[id]=Math.max(v2.best[id]||0,v2GameScore);const reward=Math.max(2,Math.min(15,Math.floor(v2GameScore/2)));v2.coins+=reward;v2Save();showBanner(`Etkinlik tamamlandı! ${v2GameScore} puan • +${reward} sevgi 💗`);v2ClaimQuest("play");v2RenderGames();}document.getElementById("v2-game-play").style.display="none";}
+    document.getElementById("v2-target").addEventListener("click",()=>{if(!v2GameRunning)return;v2GameScore++;v2UpdateGame();v2MoveTarget();});document.getElementById("v2-game-stop").addEventListener("click",()=>v2StopGame(true));
+    document.getElementById("v2-daily-claim").addEventListener("click",v2Daily);
+    document.getElementById("v2-close").addEventListener("click",v2Close);v2Panel.addEventListener("click",e=>{if(e.target===v2Panel)v2Close();});
+    document.querySelectorAll(".v2-tab").forEach(b=>b.addEventListener("click",()=>v2Switch(b.dataset.tab)));
+    document.getElementById("v2-home-open").addEventListener("click",()=>v2Open("home"));document.getElementById("v2-quest-open").addEventListener("click",()=>v2Open("quests"));document.getElementById("v2-date-open").addEventListener("click",()=>v2Open("dates"));document.getElementById("v2-save-open").addEventListener("click",()=>v2Open("settings"));
+    document.getElementById("v2-open-old-album").addEventListener("click",()=>{v2Close();openAlbum();});
+    document.getElementById("v2-photo-capture").addEventListener("click",()=>{try{const url=canvas.toDataURL("image/png");const a=document.createElement("a");a.href=url;a.download=`bizim-anilar-${v2Today()}.png`;a.click();document.getElementById("v2-photo-result").textContent="📸 Ekran görüntüsü kaydedildi!";}catch(e){document.getElementById("v2-photo-result").textContent="Fotoğraf şu an alınamadı.";}});
+    document.getElementById("v2-journal-save").addEventListener("click",()=>{v2.journal=document.getElementById("v2-journal").value.slice(0,1200);v2Save();showBanner("Anı defterine kaydedildi. 💌");});
+    document.getElementById("v2-export").addEventListener("click",()=>{const data={version:2,game:localStorage.getItem(STORAGE_KEY)||null,extra:v2};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="findik-omus-latte-yedek.json";a.click();URL.revokeObjectURL(url);});
+    document.getElementById("v2-import-trigger").addEventListener("click",()=>document.getElementById("v2-import-file").click());
+    document.getElementById("v2-import-file").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.extra&&typeof d.extra==="object"){v2={...v2,...d.extra};v2Save();}if(typeof d.game==="string")localStorage.setItem(STORAGE_KEY,d.game);showBanner("Yedek yüklendi. Sayfayı yenileyince ana kayıt da güncellenir.");v2Render();}catch(err){showBanner("Bu dosya geçerli bir oyun yedeği değil.");}e.target.value="";});
+    document.getElementById("v2-reward-info").addEventListener("click",()=>showBanner("Her gün bir kez 10 sevgi puanı kazanabilirsin. Görevler her gün yenilenir! 🎁"));
+    // Mevcut oyun eylemlerine günlük görev bağlantıları
+    const oldOpenLatte=openLatteScreen;
+    openLatteScreen=function(){oldOpenLatte();v2ClaimQuest("latte");};
+    openLatteBtn.addEventListener("click",()=>v2ClaimQuest("latte"));chooseLatteScreenBtn.addEventListener("click",()=>v2ClaimQuest("latte"));
+    feedLatteBtn.addEventListener("click",()=>v2ClaimQuest("latte"));
+    const oldFeed=feedLatteOnce;
+    feedLatteOnce=function(){oldFeed();if(latteState.feedsToday>0)v2ClaimQuest("latte");};
+    // Telefonlarda çift tetiklemeyi engelleyen pointer odaklı kontrol
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)v2StopGame(false);});
+
+    // ===== GERCEK ZAMANLI, DOLASILABILIR EV =====
+    const houseWorld=document.getElementById("house-world"), houseCanvas=document.getElementById("house-canvas"), houseCtx=houseCanvas.getContext("2d");
+    const HW=houseCanvas.width, HH=houseCanvas.height;
+    const houseState={room:"living",x:470,y:440,omusX:405,omusY:440,latteX:540,latteY:470,dir:1,step:0,keys:{},lastTalk:0,visits:0};
+    const houseObjects={living:[
+      {x:175,y:355,r:75,id:"sofa",name:"Koltuk",emoji:"🛋️",line:"Ömüş ve Fındık koltuğa yerleşip battaniyenin altında film izliyor. 🍿"},
+      {x:760,y:335,r:76,id:"fire",name:"Şömine",emoji:"🔥",line:"Şöminenin çıtırtısı evi ısıtıyor. Latte önünde mışıl mışıl uyukluyor."},
+      {x:800,y:270,r:72,id:"tree",name:"Yılbaşı ağacı",emoji:"🎄",line:"Ağacın ışıkları yanıp sönüyor. Dallarında birlikte geçirdiğiniz günlerin süsleri var."},
+      {x:470,y:270,r:65,id:"window",name:"Pencere",emoji:"❄️",line:"Dışarıda usul usul kar yağıyor. İçerisi sıcacık, dışarısı masal gibi."},
+      {x:515,y:500,r:58,id:"latte",name:"Latte",emoji:"🐈",line:"Mır mır! Latte sana sürtünüyor, kuyruğunu neşeyle sallıyor. +2 sevgi!"},
+      {x:285,y:500,r:55,id:"photo",name:"Fotoğraf duvarı",emoji:"🖼️",line:"Fotoğraflarınıza bakıyorsunuz. Her kare başka bir güzel anı..."},
+      {x:900,y:500,r:65,id:"bedroomdoor",name:"Yatak odası kapısı",emoji:"🚪",line:"Yatak odasına geçtiniz."}
+    ],bedroom:[
+      {x:240,y:355,r:85,id:"bed",name:"Latte'nin yatağı",emoji:"🧺",line:"Latte yatağına kıvrılıyor. Birkaç saniye sonra tatlı rüyalar görmeye başlıyor. 💤"},
+      {x:700,y:350,r:75,id:"bed2",name:"Büyük yatak",emoji:"🛏️",line:"Yumuşacık yatağınız. Uzun bir günün ardından dinlenmek gibisi yok."},
+      {x:490,y:270,r:65,id:"stars",name:"Yıldız projektörü",emoji:"🌟",line:"Tavan yıldızlarla doluyor. Latte yıldızları patisiyle yakalamaya çalışıyor."},
+      {x:835,y:360,r:65,id:"door",name:"Salona dön",emoji:"🚪",line:"Salona geri döndünüz."}
+    ]};
+    function houseOpen(){v2Close();houseWorld.classList.add("active");houseState.visits++;houseState.keys={};houseState.x=470;houseState.y=440;houseState.omusX=405;houseState.omusY=440;houseState.latteX=540;houseState.latteY=470;houseState.room="living";houseUpdateRoom();houseDraw();}
+    function houseClose(){houseWorld.classList.remove("active");houseState.keys={};}
+    function houseUpdateRoom(){document.getElementById("house-room-label").textContent=houseState.room==="living"?"🛋️ Salon":"🛏️ Yatak Odası";}
+    function houseRect(x,y,w,h,c){houseCtx.fillStyle=c;houseCtx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+    function houseText(t,x,y,size=22){houseCtx.font=`${size}px serif`;houseCtx.textAlign="center";houseCtx.fillStyle="#fff4d8";houseCtx.shadowColor="#29170e";houseCtx.shadowBlur=4;houseCtx.fillText(t,x,y);houseCtx.shadowBlur=0;}
+    function houseCharacter(x,y,type,phase=0){
+      houseCtx.save();houseCtx.translate(Math.round(x),Math.round(y));
+      const bob=Math.sin(phase)*2;houseRect(-15,-4+bob,30,27,"#0005");
+      if(type==="cat"){
+        houseRect(-17,-24+bob,34,25,"#d6a36c");houseRect(-14,-37+bob,10,16,"#d6a36c");houseRect(4,-37+bob,10,16,"#d6a36c");houseRect(-10,-19+bob,4,4,"#30251e");houseRect(7,-19+bob,4,4,"#30251e");houseRect(-3,-13+bob,6,4,"#f18b9c");houseCtx.strokeStyle="#d6a36c";houseCtx.lineWidth=7;houseCtx.beginPath();houseCtx.arc(17,-4+bob,13,-1,1.8);houseCtx.stroke();
+      }else{
+        const shirt=type==="omus"?"#5277b9":"#d76f91";houseRect(-12,-38+bob,24,17,"#f0c49c");houseRect(-14,-42+bob,28,8,type==="omus"?"#49382e":"#4a2d28");houseRect(-15,-20+bob,30,23,shirt);houseRect(-13,3+bob,10,13,"#29364d");houseRect(3,3+bob,10,13,"#29364d");houseRect(-17,-18+bob,5,18,"#f0c49c");houseRect(12,-18+bob,5,18,"#f0c49c");houseRect(-7,-32+bob,3,3,"#30251e");houseRect(5,-32+bob,3,3,"#30251e");
+      }
+      houseCtx.restore();
+    }
+    function houseDraw(){
+      const c=houseCtx;c.clearRect(0,0,HW,HH);
+      // duvar ve ahşap zemin
+      houseRect(0,0,HW,HH,"#b9855c");houseRect(18,18,924,564,"#e9cda6");houseRect(18,18,924,245,houseState.room==="living"?"#9c6e57":"#a98278");
+      for(let x=28;x<940;x+=62)houseRect(x,20,3,238,"#7d5147");
+      houseRect(18,260,924,322,"#bd895d");for(let y=270;y<580;y+=42){houseRect(20,y,920,3,"#9d6d4e");for(let x=(y%84?35:80);x<940;x+=130)houseRect(x,y,3,40,"#a97753");}
+      // halı
+      houseRect(260,340,440,185,"#8d4e52");houseRect(273,353,414,159,"#d9a36e");houseRect(286,366,388,133,"#9e5960");
+      // pencere ve kar manzarası
+      houseRect(395,55,170,135,"#60453e");houseRect(405,65,150,115,"#8bb8d1");for(let i=0;i<18;i++){const sx=(i*83+houseState.visits*7)%150+405,sy=(i*47)%110+65;houseRect(sx,sy,4,4,"#fff");}houseRect(477,65,5,115,"#f3d9b3");houseRect(405,120,150,5,"#f3d9b3");
+      if(houseState.room==="living"){
+        // koltuk
+        houseRect(95,300,175,88,"#536b88");houseRect(82,325,200,70,"#7891aa");houseRect(105,315,70,55,"#a5b8c5");houseRect(184,315,70,55,"#a5b8c5");
+        // şömine
+        houseRect(710,245,160,135,"#755044");houseRect(695,230,190,20,"#9a6950");houseRect(735,280,110,75,"#302a31");houseText("🔥",790,335,48);houseRect(735,365,110,12,"#593b34");
+        // yılbaşı ağacı
+        houseRect(820,65,10,100,"#65462f");houseText("🎄",825,120,90);houseText("✨",780,80,22);houseText("✨",870,90,20);
+        houseText("SICACIK YUVAMIZ",480,225,19);
+        houseText("🖼️",285,290,38);
+        houseText("🪴",650,430,36);
+      }else{
+        // yatak odası
+        houseRect(115,290,250,150,"#78516a");houseRect(130,300,220,125,"#d4b0c1");houseRect(140,310,90,50,"#f8e8d9");houseRect(245,310,90,50,"#f8e8d9");houseRect(120,390,240,40,"#a85e7c");
+        houseText("🧺",240,490,48);houseText("🌟",490,140,56);houseText("🛏️",700,385,68);houseText("🌙",835,95,34);
+        houseRect(785,280,100,130,"#765044");houseRect(800,295,70,100,"#b47a5b");houseText("🚪",835,355,42);
+        houseText("TATLI RÜYALAR",480,225,19);
+      }
+      // çıkış kapısı / oda geçişi
+      houseRect(900,445,34,112,"#694333");houseRect(906,451,22,100,"#9b6849");houseText("🚪",915,490,26);
+      // karakterler
+      houseCharacter(houseState.omusX,houseState.omusY,"omus",houseState.step*.7);houseCharacter(houseState.x,houseState.y,"findik",houseState.step);houseCharacter(houseState.latteX,houseState.latteY,"cat",houseState.step*1.3);
+      houseText("Ömüş",houseState.omusX,houseState.omusY-48,14);houseText("Fındık",houseState.x,houseState.y-48,14);houseText("Latte",houseState.latteX,houseState.latteY-48,14);
+      // yakın etkileşim göstergesi
+      const near=houseNearest();if(near){c.strokeStyle="#ffe08b";c.lineWidth=3;c.setLineDash([6,5]);c.beginPath();c.arc(near.x,near.y,near.r,0,Math.PI*2);c.stroke();c.setLineDash([]);}
+    }
+    function houseNearest(){let best=null,dist=Infinity;for(const o of houseObjects[houseState.room]){const d=Math.hypot(o.x-houseState.x,o.y-houseState.y);if(d<o.r&&d<dist){best=o;dist=d;}}return best;}
+    function houseInteract(){const o=houseNearest();if(!o){document.getElementById("house-hint").textContent="Bir eşyanın yanına yaklaşınca etkileşebilirsin. 🚶";return;}
+      if(o.id==="door"){houseState.room="living";houseState.x=840;houseState.y=440;houseUpdateRoom();houseDraw();document.getElementById("house-hint").textContent=o.line;return;}
+      if(o.id==="bedroomdoor"){houseState.room="bedroom";houseState.x=450;houseState.y=470;houseUpdateRoom();houseDraw();document.getElementById("house-hint").textContent="Yatak odasına geçtiniz. İyi geceler! 🌙";return;}
+      if(o.id==="latte"){v2.coins+=2;v2Save();v2Render();}
+      document.getElementById("house-hint").textContent=o.line;
+      if(o.id==="bed"||o.id==="bed2")houseState.latteX=o.x+45;
+      houseDraw();
+    }
+    function houseMove(){if(!houseWorld.classList.contains("active"))return;let dx=0,dy=0;const k=houseState.keys;if(k.left||k.ArrowLeft||k.a||k.A)dx--;if(k.right||k.ArrowRight||k.d||k.D)dx++;if(k.up||k.ArrowUp||k.w||k.W)dy--;if(k.down||k.ArrowDown||k.s||k.S)dy++;if(dx||dy){const len=Math.hypot(dx,dy);houseState.x=Math.max(45,Math.min(900,houseState.x+dx/len*3.1));houseState.y=Math.max(265,Math.min(550,houseState.y+dy/len*3.1));houseState.dir=dx<0?-1:dx>0?1:houseState.dir;houseState.step+=.22;
+        // Ömüş oyuncuyu takip eder; Latte de yakınlarda dolaşır.
+        const od=Math.hypot(houseState.x-houseState.omusX,houseState.y-houseState.omusY);if(od>72){houseState.omusX+=(houseState.x-houseState.omusX)*.035;houseState.omusY+=(houseState.y-houseState.omusY)*.035;}
+        const ld=Math.hypot(houseState.x-houseState.latteX,houseState.y-houseState.latteY);if(ld>105){houseState.latteX+=(houseState.x-houseState.latteX)*.012;houseState.latteY+=(houseState.y-houseState.latteY)*.012;}else if(Math.random()<.018){houseState.latteX+=(Math.random()-.5)*34;houseState.latteY+=(Math.random()-.5)*22;}
+      }else{houseState.step+=.015;}
+      houseDraw();
+    }
+    let houseFrame=0;
+    function houseLoop(){if(!houseWorld.classList.contains("active")){houseFrame=0;return;}houseMove();houseFrame=requestAnimationFrame(houseLoop);}
+    function houseBegin(){if(!houseFrame)houseFrame=requestAnimationFrame(houseLoop);}
+    document.getElementById("house-enter").addEventListener("click",()=>{houseOpen();houseBegin();});
+    document.getElementById("house-exit").addEventListener("click",houseClose);
+    document.getElementById("house-interact").addEventListener("click",houseInteract);
+    window.addEventListener("keydown",e=>{if(!houseWorld.classList.contains("active"))return;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==="e"){houseInteract();return;}houseState.keys[e.key]=true;});
+    window.addEventListener("keyup",e=>{delete houseState.keys[e.key];});
+    document.querySelectorAll("[data-house-dir]").forEach(b=>{const d=b.dataset.houseDir;const down=e=>{e.preventDefault();houseState.keys[d]=true;};const up=e=>{e.preventDefault();delete houseState.keys[d];};b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);});
+    houseCanvas.addEventListener("pointerdown",e=>{if(!houseWorld.classList.contains("active"))return;const r=houseCanvas.getBoundingClientRect();const tx=(e.clientX-r.left)/r.width*HW,ty=(e.clientY-r.top)/r.height*HH;houseState.keys={};houseState.x=Math.max(45,Math.min(900,tx));houseState.y=Math.max(265,Math.min(550,ty));houseDraw();});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden){houseState.keys={};}});
+    v2Render();
+
     loadProgress();
     syncRealCalendarDay();
     updateLatteUI();
     updateHUD();
     requestAnimationFrame(loop);
   </script>
+<div style="position:fixed;left:8px;bottom:8px;z-index:5;font-size:9px;color:#ffffff55;pointer-events:none">Yolculuğu 2.0 • Ömüş, Fındık & Latte</div>
 </body>
 </html>
 ```[cite: 1, 3]
