@@ -442,9 +442,98 @@
       background: rgba(255, 255, 255, 0.92);
       color: #0f172a;
     }
+
+    /* AYD Studio Açılış Animasyonu */
+    #intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at center, #0e1d3d 0%, #040914 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      cursor: pointer;
+    }
+
+    #intro-splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-logo {
+      font-size: clamp(36px, 9vw, 68px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffcf5c, #ffffff, #ff8fa3, #ffcf5c);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px rgba(255, 207, 92, 0.35));
+      animation: introReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 introShimmer 2.8s linear infinite;
+      opacity: 0;
+      transform: scale(0.86) translateY(12px);
+    }
+
+    .intro-line {
+      width: 0;
+      height: 3px;
+      margin-top: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #ffcf5c, #ff8fa3, transparent);
+      animation: introLineExpand 1.2s ease 0.45s forwards;
+    }
+
+    .intro-sub {
+      margin-top: 12px;
+      font-size: 12px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: rgba(203, 213, 225, 0.75);
+      opacity: 0;
+      animation: introSubFade 0.9s ease 0.9s forwards;
+    }
+
+    @keyframes introReveal {
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes introShimmer {
+      to {
+        background-position: 250% center;
+      }
+    }
+
+    @keyframes introLineExpand {
+      to {
+        width: min(260px, 65vw);
+      }
+    }
+
+    @keyframes introSubFade {
+      to {
+        opacity: 1;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- 0. AYD Studio Giriş Animasyonu -->
+  <div id="intro-splash" aria-label="AYD Studio">
+    <div class="intro-logo">AYD Studio</div>
+    <div class="intro-line"></div>
+    <div class="intro-sub">Presents</div>
+  </div>
+
   <div id="game-wrap">
     <canvas id="scene"></canvas>
 
@@ -539,6 +628,21 @@
   </div>
 
   <script>
+    // AYD Studio Giriş Animasyonu Kontrolü
+    const introSplash = document.getElementById("intro-splash");
+    function hideIntro() {
+      if (introSplash && !introSplash.classList.contains("hide")) {
+        introSplash.classList.add("hide");
+      }
+    }
+    const introTimer = setTimeout(hideIntro, 3000);
+    if (introSplash) {
+      introSplash.addEventListener("click", () => {
+        clearTimeout(introTimer);
+        hideIntro();
+      });
+    }
+
     const MONTHS_DATA = [
       { month: "Ocak",    note: "Yılın ilk karlı günlerinde el ele başladığımız o güzel sayfa.", photo: "fotolar/01.jpg" },
       { month: "Şubat",   note: "Soğuk havalarda içimizi ısıtan gülüşlerin ve sohbetlerin.",    photo: "fotolar/02.jpg" },
@@ -1673,3 +1777,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
