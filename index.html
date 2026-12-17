@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>2026 Yolculuğu — Findik & Ömüş</title>
+  <title>2026 Yolculuğu & Latte — Findik & Ömüş</title>
   <style>
     :root {
       --bg-night: #081124;
@@ -64,6 +64,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .hud-card {
@@ -94,6 +95,12 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-mini.cat-pill {
+      background: rgba(212, 163, 115, 0.22);
+      border-color: rgba(230, 184, 138, 0.55);
+      color: #f6d5b0;
     }
 
     .btn-mini.muted {
@@ -128,14 +135,14 @@
       pointer-events: auto;
     }
 
-    /* Övgü Sözcüğü Banner'ı */
+    /* Övgü / Bildirim Banner'ı */
     #compliment-banner {
       position: fixed;
       top: calc(74px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      z-index: 15;
-      background: rgba(28, 16, 42, 0.9);
+      z-index: 45;
+      background: rgba(28, 16, 42, 0.92);
       border: 1px solid rgba(255, 143, 163, 0.65);
       color: #ffe5ec;
       padding: 10px 18px;
@@ -202,12 +209,12 @@
       padding: 9px 12px;
       font-size: 11.5px;
       color: var(--muted);
-      max-width: 185px;
+      max-width: 195px;
       text-align: right;
       line-height: 1.35;
     }
 
-    /* Karşılama / Rehber / Çıkış Overlay'leri */
+    /* Overlay Ekranları */
     .overlay-screen {
       position: fixed;
       inset: 0;
@@ -215,8 +222,8 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at center, rgba(12, 24, 52, 0.78), rgba(4, 9, 20, 0.92));
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(12, 24, 52, 0.82), rgba(4, 9, 20, 0.94));
       backdrop-filter: blur(8px);
     }
 
@@ -224,9 +231,13 @@
       display: flex;
     }
 
+    #riddle-overlay {
+      z-index: 40;
+    }
+
     .frog-dialog-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       background: #101c36;
       border: 1px solid rgba(116, 198, 157, 0.35);
       border-radius: 24px;
@@ -236,17 +247,24 @@
     }
 
     .frog-avatar {
-      width: 76px;
-      height: 76px;
+      width: 84px;
+      height: 84px;
       margin: 0 auto 12px;
       border-radius: 50%;
-      background: rgba(82, 183, 136, 0.16);
-      border: 2px solid rgba(116, 198, 157, 0.55);
+      background: #ffffff;
+      border: 2px solid rgba(116, 198, 157, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 42px;
+      overflow: hidden;
       box-shadow: 0 8px 24px rgba(82, 183, 136, 0.25);
+    }
+
+    .frog-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .frog-speech {
@@ -254,7 +272,291 @@
       font-weight: 700;
       line-height: 1.45;
       color: var(--text);
-      margin: 0 0 18px;
+      margin: 0 0 16px;
+    }
+
+    .screen-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .screen-choice-card {
+      border: 1px solid rgba(255, 207, 92, 0.35);
+      border-radius: 18px;
+      padding: 14px 10px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .screen-choice-card:hover {
+      background: rgba(255, 207, 92, 0.14);
+      border-color: rgba(255, 207, 92, 0.75);
+      transform: translateY(-2px);
+    }
+
+    .screen-choice-emoji {
+      font-size: 28px;
+    }
+
+    .screen-choice-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .screen-choice-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Benim Konuşan Tom'um Tarzı Latte Ekranı */
+    .latte-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 94dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #271b14 0%, #111b33 100%);
+      border: 2px solid rgba(244, 194, 138, 0.5);
+      border-radius: 28px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .latte-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .latte-badge {
+      background: rgba(212, 163, 115, 0.22);
+      border: 1px solid rgba(230, 184, 138, 0.5);
+      color: #f9dec0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .latte-stage-canvas {
+      width: 100%;
+      height: 235px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #4b3223 0%, #2b1d16 58%, #6d4c37 58%, #4a3224 100%);
+      border: 2px solid rgba(255, 224, 178, 0.24);
+      display: block;
+      margin-bottom: 10px;
+      cursor: pointer;
+      box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .latte-top-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .latte-name {
+      font-size: 19px;
+      font-weight: 900;
+      color: #f6d5b0;
+      margin: 0;
+    }
+
+    .latte-age-line {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .latte-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .latte-stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+
+    .latte-stat-label {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .latte-stat-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .food-picker-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f9dec0;
+      text-align: left;
+      margin: 0 0 7px 2px;
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .food-item-btn {
+      border: 1.5px solid rgba(255, 207, 92, 0.28);
+      border-radius: 14px;
+      padding: 8px 4px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .food-item-btn:hover {
+      background: rgba(255, 207, 92, 0.14);
+      border-color: rgba(255, 207, 92, 0.65);
+    }
+
+    .food-item-btn.selected {
+      background: linear-gradient(180deg, rgba(255, 207, 92, 0.28), rgba(212, 163, 115, 0.22));
+      border-color: #ffcf5c;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 207, 92, 0.22);
+    }
+
+    .food-emoji {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .food-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .latte-feed-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .btn-feed-latte {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #d4a373, #ffcf5c);
+      color: #1c1209;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 207, 92, 0.25);
+    }
+
+    .btn-feed-latte:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .latte-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-latte-sec {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 9px 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .latte-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      margin-top: 7px;
+    }
+
+    .riddle-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .riddle-opt-btn {
+      width: 100%;
+      border: 1px solid rgba(255, 207, 92, 0.35);
+      border-radius: 14px;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .riddle-opt-btn:hover {
+      background: rgba(255, 207, 92, 0.16);
+      border-color: rgba(255, 207, 92, 0.75);
+    }
+
+    .riddle-opt-btn:active {
+      transform: scale(0.98);
+    }
+
+    .riddle-opt-btn.wrong {
+      background: rgba(255, 107, 139, 0.22);
+      border-color: rgba(255, 107, 139, 0.85);
+      color: #ffb3c1;
+    }
+
+    .riddle-feedback {
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffb3c1;
+      margin-top: 4px;
     }
 
     .guide-list {
@@ -539,10 +841,11 @@
 
     <div class="hud">
       <div class="hud-card">
-        <div id="progress-text">Açılan Sandık: 0 / 12</div>
+        <div id="progress-text">Açılan Sandık: 0 / 12 • Latte Yaş: 0</div>
         <div class="hud-sub" id="target-text">Sıradaki Ay: Ocak • Çikolata: 0 / 8</div>
       </div>
       <div class="hud-group">
+        <button class="btn-mini cat-pill" id="open-latte-btn">🐱 Latte</button>
         <button class="btn-mini" id="music-btn" aria-label="Müziği Aç veya Kapat">🎵 Müzik</button>
         <button class="btn-mini" id="guide-btn">Rehber 🐸</button>
         <button class="btn-mini" id="album-btn">Albüm</button>
@@ -563,19 +866,97 @@
         <button data-dir="right" aria-label="Sağ">▶</button>
       </div>
       <div class="hint-pill">
-        Çikolataları topla, sandıkları aç! 🍫🐸❄️
+        Çikolataları topla, sandıkları aç, Latte'yi besle! 🍫🐱❄️
       </div>
     </div>
   </div>
 
-  <!-- 1. Açılış Kurbağa Ekranı -->
+  <!-- 1. Açılış Kurbağa Ekranı (2 Ekran Seçimi) -->
   <div class="overlay-screen active" id="start-overlay">
     <div class="frog-dialog-card">
-      <div class="frog-avatar">🐸</div>
-      <p class="frog-speech">Meyaba Findik. İstersen oyuna başlayalım.</p>
+      <div class="frog-avatar">
+        <img src="fb799bfc-a736-434d-88d8-cf46123ab40f.JPG" alt="Rehber Kurbağa" />
+      </div>
+      <p class="frog-speech">Meyaba Fındık ❤️ . İstersen oyuna başlayalım mı ?</p>
+
+      <div class="screen-choice-grid">
+        <button type="button" class="screen-choice-card" id="choose-latte-screen-btn">
+          <span class="screen-choice-emoji">🐱</span>
+          <span class="screen-choice-title">1. Ekran: Latte</span>
+          <span class="screen-choice-desc">Yavru kedini günde 2 kez besle ve büyüt</span>
+        </button>
+        <button type="button" class="screen-choice-card" id="start-game-btn">
+          <span class="screen-choice-emoji">❄️</span>
+          <span class="screen-choice-title">2. Ekran: Yolculuk</span>
+          <span class="screen-choice-desc">Ömüş kocamdır • 12 ay sandığını aç</span>
+        </button>
+      </div>
+
       <div class="dialog-actions">
-        <button class="btn-start" id="start-game-btn">Ömüş kocamdır</button>
-        <button class="btn-exit" id="exit-game-btn">oyundan çık</button>
+        <button type="button" class="btn-exit" id="exit-game-btn">Oyundan çık</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latte Bakım ve Büyüme Ekranı (Benim Konuşan Tom'um Tarzı Oda & Besin Seçimi) -->
+  <div class="overlay-screen" id="latte-overlay">
+    <div class="latte-card">
+      <div class="latte-header-row">
+        <span class="latte-badge" id="latte-stage-badge">🐾 Yavru Latte</span>
+        <span class="latte-badge" id="latte-day-badge">Gün 1 • Yaş 0</span>
+      </div>
+
+      <canvas class="latte-stage-canvas" id="latte-canvas" width="380" height="235"></canvas>
+
+      <div class="latte-top-info">
+        <h2 class="latte-name">Latte</h2>
+        <div class="latte-age-line" id="latte-status-sub">Açık kahverengi uzun tüylü yavru kedi</div>
+      </div>
+
+      <div class="latte-bars">
+        <div class="latte-stat-box">
+          <div class="latte-stat-label">Bugünkü Besleme</div>
+          <div class="latte-stat-val" id="latte-feed-count">0 / 2 Öğün</div>
+        </div>
+        <div class="latte-stat-box">
+          <div class="latte-stat-label">Büyüme / Yaş</div>
+          <div class="latte-stat-val" id="latte-growth-val">0 Yaş Günü</div>
+        </div>
+      </div>
+
+      <div class="food-picker-title">Besin Seç (Latte'ye ikram edilecek ürün):</div>
+      <div class="food-grid" id="food-grid">
+        <button type="button" class="food-item-btn selected" data-food="wet">
+          <span class="food-emoji">🥫</span>
+          <span class="food-label">Yaş Mama</span>
+        </button>
+        <button type="button" class="food-item-btn" data-food="dry">
+          <span class="food-emoji">🥣</span>
+          <span class="food-label">Normal Mama</span>
+        </button>
+        <button type="button" class="food-item-btn" data-food="tuna">
+          <span class="food-emoji">🐟</span>
+          <span class="food-label">Ton Balığı</span>
+        </button>
+        <button type="button" class="food-item-btn" data-food="meat">
+          <span class="food-emoji">🥩</span>
+          <span class="food-label">Et</span>
+        </button>
+      </div>
+
+      <div class="latte-feed-actions">
+        <button type="button" class="btn-feed-latte" id="feed-latte-btn">
+          🥫💧 Yaş Mama ve Su Ver
+        </button>
+      </div>
+
+      <div class="latte-sub-actions">
+        <button type="button" class="btn-latte-sec" id="latte-next-day-btn">🌙 Yeni Gün Geçir</button>
+        <button type="button" class="btn-latte-sec" id="latte-to-journey-btn">❄️ Yolculuk Oyunu</button>
+      </div>
+
+      <div class="latte-note" id="latte-helper-note">
+        Latte'ye dokunarak sevebilirsin! Günde 2 öğün beslendiğinde her gün büyür ve yaşlanır.
       </div>
     </div>
   </div>
@@ -583,12 +964,15 @@
   <!-- 2. Rehber Kurbağa Ekranı -->
   <div class="overlay-screen" id="guide-overlay">
     <div class="frog-dialog-card">
-      <div class="frog-avatar">🐸</div>
+      <div class="frog-avatar">
+        <img src="fb799bfc-a736-434d-88d8-cf46123ab40f.JPG" alt="Rehber Kurbağa" />
+      </div>
       <p class="frog-speech">Hoş geldin Findik! Ben rehber kurbağan, sana oyunu tanıtayım:</p>
       <ul class="guide-list">
         <li><strong>Yürüme:</strong> Ekrana dokun, yön tuşlarını veya <strong>WASD / Ok</strong> tuşlarını kullan.</li>
         <li><strong>12 Ay Sandığı:</strong> Sıradaki ay sandığına gidip anılarınızı ve fotoğraflarınızı aç.</li>
         <li><strong>Karlı Bölge Çikolataları:</strong> Karların arasındaki <strong>🍫 çikolataları</strong> topladıkça Ömüş'e yakınlaşacağız ve sana tatlı övgüler gelecek!</li>
+        <li><strong>Latte:</strong> Yavru kediniz Latte'ye Yaş Mama, Normal Mama, Ton Balığı veya Et verip günde 2 öğün besleyerek büyütebilirsiniz.</li>
       </ul>
       <div class="dialog-actions">
         <button class="btn-start" id="close-guide-btn">Anladım, Yürüyelim!</button>
@@ -596,10 +980,24 @@
     </div>
   </div>
 
-  <!-- 3. Oyun Bitti Ekranı -->
+  <!-- 3. Rehber Kurbağa Bulmaca Ekranı -->
+  <div class="overlay-screen" id="riddle-overlay">
+    <div class="frog-dialog-card">
+      <div class="frog-avatar">
+        <img src="fb799bfc-a736-434d-88d8-cf46123ab40f.JPG" alt="Rehber Kurbağa" />
+      </div>
+      <p class="frog-speech" id="riddle-question">Bulmaca sorusu</p>
+      <div class="riddle-options" id="riddle-options"></div>
+      <div class="riddle-feedback" id="riddle-feedback"></div>
+    </div>
+  </div>
+
+  <!-- 4. Oyun Bitti Ekranı -->
   <div class="overlay-screen" id="game-over-overlay">
     <div class="frog-dialog-card">
-      <div class="frog-avatar">🐸</div>
+      <div class="frog-avatar">
+        <img src="fb799bfc-a736-434d-88d8-cf46123ab40f.JPG" alt="Rehber Kurbağa" />
+      </div>
       <p class="frog-speech">Oyun bitti</p>
       <div class="dialog-actions">
         <button class="btn-start" id="restart-from-exit-btn">Yeniden Başla</button>
@@ -628,6 +1026,23 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "findik_omus_2026_save_v1";
+
+    const FOOD_CATALOG = {
+      wet:  { id: "wet",  label: "Yaş Mama",   emoji: "🥫", color: "#d97757", sauce: "#f4a261" },
+      dry:  { id: "dry",  label: "Normal Mama", emoji: "🥣", color: "#b5835a", sauce: "#e6ccb2" },
+      tuna: { id: "tuna", label: "Ton Balığı",  emoji: "🐟", color: "#e07a5f", sauce: "#f2cc8f" },
+      meat: { id: "meat", label: "Et",          emoji: "🥩", color: "#b93848", sauce: "#e56b6f" }
+    };
+
+    function getTodayDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
     // AYD Studio Giriş Animasyonu Kontrolü
     const introSplash = document.getElementById("intro-splash");
     function hideIntro() {
@@ -668,6 +1083,60 @@
       "Her adımda elini tutmak kalbime iyi geliyor Findik",
       "Seninle her mevsim, her kar tanesi daha güzel"
     ];
+
+    const RIDDLE_BANK = [
+      {
+        question: "Ömüşle ilk elele tutuştuğunuz yer?",
+        answer: "Harikalar diyarı",
+        options: ["Harikalar diyarı", "Göksu parkı", "Eryaman yat gar", "Gordion AVM"]
+      },
+      {
+        question: "Ömüşle ilk yediğiniz yemek nedir?",
+        answer: "Süt Mısır",
+        options: ["Süt Mısır", "Çikolata", "Cajun", "Simit"]
+      }
+    ];
+
+    // =========================================================================
+    // LATTE KEDİ DURUMU VE BÜYÜME SİSTEMİ (Günde 2 Besleme + Günlük Yaşlanma)
+    // =========================================================================
+    const latteState = {
+      name: "Latte",
+      day: 1,
+      ageDays: 0,
+      feedsToday: 0,
+      selectedFood: "wet",
+      lastFoodId: null,
+      bowlFoodId: null,
+      lastDateKey: getTodayDateKey(),
+      x: 120,
+      y: 590,
+      happyTimer: 0,
+      eatingTimer: 0,
+      petBubbleTimer: 0,
+      petReactionText: "Mır mır~ 🐾"
+    };
+
+    function getLatteGrowthStage(ageDays) {
+      if (ageDays <= 0) return { title: "🐾 Yavru Latte", scale: 0.72, desc: "Açık kahverengi uzun tüylü yavru kedi" };
+      if (ageDays <= 2) return { title: "🌱 Büyüyen Yavru Latte", scale: 0.86, desc: "Tüyleri kabaran açık kahverengi kedi" };
+      if (ageDays <= 5) return { title: "✨ Genç Latte", scale: 1.02, desc: "Uzun kahverengi tüylü zarif genç kedi" };
+      return { title: "👑 Yetişkin Bilge Latte", scale: 1.18, desc: "Görkemli açık kahverengi uzun tüylü kedi" };
+    }
+
+    function syncRealCalendarDay() {
+      const todayKey = getTodayDateKey();
+      if (latteState.lastDateKey !== todayKey) {
+        if (latteState.feedsToday >= 2) {
+          latteState.ageDays += 1;
+        }
+        latteState.day += 1;
+        latteState.feedsToday = 0;
+        latteState.bowlFoodId = null;
+        latteState.lastDateKey = todayKey;
+        saveProgress();
+      }
+    }
 
     // =========================================================================
     // MÜZİK SİSTEMİ: Önce muzik/tema.mp3, bulunamazsa/çalmazsa dahili melodi
@@ -807,7 +1276,6 @@
                 stopFallbackMelody();
               })
               .catch(() => {
-                // Dosya bulunamadıysa veya çalınamıyorsa dahili melodiye geç
                 if (el.error || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
                   mp3Available = false;
                 }
@@ -895,12 +1363,33 @@
     const complimentBanner = document.getElementById("compliment-banner");
 
     const startOverlay = document.getElementById("start-overlay");
+    const chooseLatteScreenBtn = document.getElementById("choose-latte-screen-btn");
     const startGameBtn = document.getElementById("start-game-btn");
     const exitGameBtn = document.getElementById("exit-game-btn");
+
+    const latteOverlay = document.getElementById("latte-overlay");
+    const openLatteBtn = document.getElementById("open-latte-btn");
+    const latteCanvas = document.getElementById("latte-canvas");
+    const latteCtx = latteCanvas.getContext("2d");
+    const latteStageBadge = document.getElementById("latte-stage-badge");
+    const latteDayBadge = document.getElementById("latte-day-badge");
+    const latteStatusSub = document.getElementById("latte-status-sub");
+    const latteFeedCount = document.getElementById("latte-feed-count");
+    const latteGrowthVal = document.getElementById("latte-growth-val");
+    const foodGrid = document.getElementById("food-grid");
+    const feedLatteBtn = document.getElementById("feed-latte-btn");
+    const latteNextDayBtn = document.getElementById("latte-next-day-btn");
+    const latteToJourneyBtn = document.getElementById("latte-to-journey-btn");
+    const latteHelperNote = document.getElementById("latte-helper-note");
 
     const guideOverlay = document.getElementById("guide-overlay");
     const guideBtn = document.getElementById("guide-btn");
     const closeGuideBtn = document.getElementById("close-guide-btn");
+
+    const riddleOverlay = document.getElementById("riddle-overlay");
+    const riddleQuestionEl = document.getElementById("riddle-question");
+    const riddleOptionsEl = document.getElementById("riddle-options");
+    const riddleFeedbackEl = document.getElementById("riddle-feedback");
 
     const gameOverOverlay = document.getElementById("game-over-overlay");
     const restartFromExitBtn = document.getElementById("restart-from-exit-btn");
@@ -944,6 +1433,34 @@
         opened: false
       };
     });
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function assignRandomRiddles() {
+      const candidateIndices = shuffleArray(
+        Array.from({ length: chests.length - 1 }, (_, i) => i + 1)
+      );
+      const chosenChestIndices = candidateIndices.slice(0, RIDDLE_BANK.length);
+      const shuffledRiddles = shuffleArray(RIDDLE_BANK);
+      const map = new Map();
+      chosenChestIndices.forEach((chestIdx, i) => {
+        map.set(chestIdx, {
+          riddle: shuffledRiddles[i],
+          solved: false
+        });
+      });
+      return map;
+    }
+
+    let chestRiddles = assignRandomRiddles();
+    let activeRiddleChestIdx = null;
 
     function createChocolates() {
       const coords = [
@@ -996,12 +1513,261 @@
     let zoomBoostTimer = 0;
     let complimentTimer = 0;
 
+    function saveProgress() {
+      try {
+        const riddleList = [];
+        chestRiddles.forEach((val, key) => {
+          riddleList.push({
+            chestIndex: key,
+            question: val.riddle.question,
+            solved: val.solved
+          });
+        });
+
+        const payload = {
+          latte: {
+            day: latteState.day,
+            ageDays: latteState.ageDays,
+            feedsToday: latteState.feedsToday,
+            selectedFood: latteState.selectedFood,
+            bowlFoodId: latteState.bowlFoodId,
+            lastDateKey: latteState.lastDateKey
+          },
+          journey: {
+            openedMonths: chests.map((c) => c.opened),
+            currentChestIndex,
+            collectedChocos: chocolates.map((ch) => ch.collected),
+            gameFinished,
+            findikPos: { x: findik.x, y: findik.y },
+            riddleList
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        if (data.latte) {
+          latteState.day = Math.max(1, Number(data.latte.day) || 1);
+          latteState.ageDays = Math.max(0, Number(data.latte.ageDays) || 0);
+          latteState.feedsToday = Math.max(0, Math.min(2, Number(data.latte.feedsToday) || 0));
+          if (data.latte.selectedFood && FOOD_CATALOG[data.latte.selectedFood]) {
+            latteState.selectedFood = data.latte.selectedFood;
+          }
+          latteState.bowlFoodId = data.latte.bowlFoodId || null;
+          latteState.lastDateKey = data.latte.lastDateKey || getTodayDateKey();
+        }
+
+        if (data.journey) {
+          if (Array.isArray(data.journey.openedMonths)) {
+            data.journey.openedMonths.forEach((op, idx) => {
+              if (chests[idx]) chests[idx].opened = Boolean(op);
+            });
+          }
+          if (typeof data.journey.currentChestIndex === "number") {
+            currentChestIndex = Math.max(0, Math.min(chests.length - 1, data.journey.currentChestIndex));
+          }
+          if (Array.isArray(data.journey.collectedChocos)) {
+            data.journey.collectedChocos.forEach((col, idx) => {
+              if (chocolates[idx]) chocolates[idx].collected = Boolean(col);
+            });
+          }
+          if (data.journey.findikPos && typeof data.journey.findikPos.x === "number") {
+            findik.x = data.journey.findikPos.x;
+            findik.y = data.journey.findikPos.y;
+            omus.x = findik.x - 22;
+            omus.y = findik.y + 3;
+          }
+          if (Array.isArray(data.journey.riddleList) && data.journey.riddleList.length > 0) {
+            const restored = new Map();
+            data.journey.riddleList.forEach((item) => {
+              const foundQ = RIDDLE_BANK.find((r) => r.question === item.question);
+              if (foundQ && typeof item.chestIndex === "number") {
+                restored.set(item.chestIndex, {
+                  riddle: foundQ,
+                  solved: Boolean(item.solved)
+                });
+              }
+            });
+            if (restored.size > 0) {
+              chestRiddles = restored;
+            }
+          }
+          gameFinished = Boolean(data.journey.gameFinished);
+          if (gameFinished) {
+            finaleOverlay.classList.add("active");
+          }
+        }
+      } catch (_) {}
+    }
+
+    function showBanner(msg, duration = 3.4) {
+      complimentTimer = duration;
+      complimentBanner.textContent = msg;
+      complimentBanner.classList.add("show");
+    }
+
+    function syncFoodButtonsUI() {
+      foodGrid.querySelectorAll(".food-item-btn").forEach((btn) => {
+        const isSel = btn.dataset.food === latteState.selectedFood;
+        btn.classList.toggle("selected", isSel);
+      });
+    }
+
+    foodGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".food-item-btn");
+      if (!btn) return;
+      GameAudio.startMusic();
+      latteState.selectedFood = btn.dataset.food;
+      syncFoodButtonsUI();
+      saveProgress();
+      updateLatteUI();
+    });
+
+    function updateLatteUI() {
+      syncFoodButtonsUI();
+      const stage = getLatteGrowthStage(latteState.ageDays);
+      const chosenFood = FOOD_CATALOG[latteState.selectedFood] || FOOD_CATALOG.wet;
+
+      latteStageBadge.textContent = stage.title;
+      latteDayBadge.textContent = `Gün ${latteState.day} • Yaş ${latteState.ageDays}`;
+      latteStatusSub.textContent = stage.desc;
+      latteFeedCount.textContent = `${latteState.feedsToday} / 2 Öğün`;
+      latteGrowthVal.textContent = `${latteState.ageDays} Yaş Günü`;
+
+      if (latteState.feedsToday < 2) {
+        feedLatteBtn.disabled = false;
+        feedLatteBtn.textContent = `${chosenFood.emoji}💧 ${chosenFood.label} ve Su Ver (${latteState.feedsToday + 1}/2)`;
+        latteHelperNote.textContent = `Seçili besin: ${chosenFood.label}. Günde 2 öğün tamamladığında Latte yaşlanır ve büyür!`;
+      } else {
+        feedLatteBtn.disabled = true;
+        feedLatteBtn.textContent = "✅ Bugünkü 2 Öğün Tamamlandı!";
+        latteHelperNote.textContent = "Bugünkü 2 besleme tamam! Yeni gün geçtiğinde Latte büyüyüp yaşlanacak.";
+      }
+    }
+
+    function feedLatteOnce() {
+      GameAudio.startMusic();
+      syncRealCalendarDay();
+      if (latteState.feedsToday >= 2) return;
+
+      const food = FOOD_CATALOG[latteState.selectedFood] || FOOD_CATALOG.wet;
+      latteState.feedsToday += 1;
+      latteState.lastFoodId = food.id;
+      latteState.bowlFoodId = food.id;
+      latteState.happyTimer = 2.6;
+      latteState.eatingTimer = 2.2;
+      latteState.petBubbleTimer = 2.6;
+      latteState.petReactionText = `${food.emoji} Nam nam! ${food.label} harika!`;
+      GameAudio.onChocolate();
+
+      if (latteState.feedsToday === 1) {
+        showBanner(`🐱 Latte ${food.label} yedi ve suyunu içti! (1/2 öğün)`, 3.2);
+      } else {
+        showBanner(`🐱 Latte ${food.label} ile 2. öğününü de bitirdi! Gün dönümünde büyüyecek!`, 3.6);
+      }
+
+      saveProgress();
+      updateLatteUI();
+    }
+
+    function advanceLatteDay() {
+      GameAudio.startMusic();
+      if (latteState.feedsToday >= 2) {
+        latteState.ageDays += 1;
+        GameAudio.onChestOpen();
+        showBanner(`🎉 Latte büyüdü! Yeni yaşı: ${latteState.ageDays}`, 3.5);
+      } else {
+        showBanner("🐾 Önce bugün 2 kez besle ki Latte yaşlanıp büyüyebilsin!", 3.4);
+      }
+      latteState.day += 1;
+      latteState.feedsToday = 0;
+      latteState.bowlFoodId = null;
+      latteState.lastDateKey = getTodayDateKey();
+      latteState.happyTimer = 2.2;
+      latteState.petBubbleTimer = 2.4;
+      latteState.petReactionText = latteState.feedsToday >= 2 ? "Büyüdüm! ✨" : "Acıktım! 🐾";
+      saveProgress();
+      updateLatteUI();
+    }
+
+    latteCanvas.addEventListener("click", () => {
+      GameAudio.startMusic();
+      latteState.happyTimer = 2.0;
+      latteState.petBubbleTimer = 2.0;
+      const phrases = ["Mır mır~ ♥", "Sev beni! 🐾", "Latte mutlu! ✨", "Kuyruğum sallanıyor!"];
+      latteState.petReactionText = phrases[Math.floor(Math.random() * phrases.length)];
+      GameAudio.onChocolate();
+    });
+
+    function openLatteScreen() {
+      GameAudio.startMusic();
+      syncRealCalendarDay();
+      startOverlay.classList.remove("active");
+      updateLatteUI();
+      latteOverlay.classList.add("active");
+    }
+
+    openLatteBtn.addEventListener("click", openLatteScreen);
+    chooseLatteScreenBtn.addEventListener("click", openLatteScreen);
+    feedLatteBtn.addEventListener("click", feedLatteOnce);
+    latteNextDayBtn.addEventListener("click", advanceLatteDay);
+
+    latteToJourneyBtn.addEventListener("click", () => {
+      GameAudio.startMusic();
+      latteOverlay.classList.remove("active");
+      gameStarted = true;
+      gameExited = false;
+      updateHUD();
+    });
+
+    function openRiddleModal(chestIdx, entry) {
+      activeRiddleChestIdx = chestIdx;
+      findik.targetPos = null;
+      keys.up = keys.down = keys.left = keys.right = false;
+
+      riddleQuestionEl.textContent = `🐸 Rehber Kurbağa Soruyor: "${entry.riddle.question}"`;
+      riddleFeedbackEl.textContent = "";
+      riddleOptionsEl.innerHTML = "";
+
+      shuffleArray(entry.riddle.options).forEach((optText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "riddle-opt-btn";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => {
+          GameAudio.startMusic();
+          if (optText === entry.riddle.answer) {
+            entry.solved = true;
+            activeRiddleChestIdx = null;
+            riddleOverlay.classList.remove("active");
+            GameAudio.onChestOpen();
+            saveProgress();
+            showBanner(`🐸 Harikasın Findik! Doğru cevap: ${entry.riddle.answer} 💖`);
+          } else {
+            btn.classList.add("wrong");
+            riddleFeedbackEl.textContent = "Hmm, tam olmadı gibi... Bir daha dene! 🐸";
+          }
+        });
+        riddleOptionsEl.appendChild(btn);
+      });
+
+      riddleOverlay.classList.add("active");
+    }
+
     function isInputBlocked() {
       return (
         !gameStarted ||
         gameExited ||
         startOverlay.classList.contains("active") ||
+        latteOverlay.classList.contains("active") ||
         guideOverlay.classList.contains("active") ||
+        riddleOverlay.classList.contains("active") ||
         gameOverOverlay.classList.contains("active") ||
         photoModal.classList.contains("active") ||
         gameFinished
@@ -1163,7 +1929,7 @@
     function updateHUD() {
       const openedCount = chests.filter((c) => c.opened).length;
       const chocoCount = chocolates.filter((ch) => ch.collected).length;
-      progressText.textContent = `Açılan Sandık: ${openedCount} / 12`;
+      progressText.textContent = `Açılan Sandık: ${openedCount} / 12 • Latte Yaş: ${latteState.ageDays}`;
       if (openedCount >= 12) {
         targetText.textContent = `Tüm aylar açıldı! ✨ • Çikolata: ${chocoCount} / ${chocolates.length}`;
       } else {
@@ -1175,9 +1941,8 @@
       choco.collected = true;
       GameAudio.onChocolate();
       zoomBoostTimer = 3.2;
-      complimentTimer = 3.6;
-      complimentBanner.textContent = `🍫 "${choco.compliment}"`;
-      complimentBanner.classList.add("show");
+      showBanner(`🍫 "${choco.compliment}"`, 3.6);
+      saveProgress();
       updateHUD();
     }
 
@@ -1212,10 +1977,16 @@
 
     function openChest(chest) {
       if (chest.index !== currentChestIndex) return;
+      const pendingRiddle = chestRiddles.get(chest.index);
+      if (pendingRiddle && !pendingRiddle.solved) {
+        openRiddleModal(chest.index, pendingRiddle);
+        return;
+      }
       chest.opened = true;
       GameAudio.onChestOpen();
       currentChestIndex = Math.min(chests.length - 1, currentChestIndex + 1);
       albumMode = false;
+      saveProgress();
       updateHUD();
       renderPhotoModal(chest, chest.index);
     }
@@ -1231,6 +2002,7 @@
         gameFinished = true;
         GameAudio.onFinale();
         finaleOverlay.classList.add("active");
+        saveProgress();
         for (let i = 0; i < 4; i++) setTimeout(spawnFirework, i * 260);
       }
     });
@@ -1257,6 +2029,9 @@
     function resetGameState(keepStarted = true) {
       chests.forEach((c) => { c.opened = false; });
       chocolates = createChocolates();
+      chestRiddles = assignRandomRiddles();
+      activeRiddleChestIdx = null;
+      riddleOverlay.classList.remove("active");
       currentChestIndex = 0;
       gameFinished = false;
       gameStarted = keepStarted;
@@ -1272,10 +2047,279 @@
       omus.y = findik.y + 4;
       finaleOverlay.classList.remove("active");
       sparks.length = 0;
+      saveProgress();
       updateHUD();
     }
 
     replayBtn.addEventListener("click", () => resetGameState(true));
+
+    // =========================================================================
+    // AÇIK KAHVERENGİ UZUN TÜYLÜ KEDİ LATTE ÇİZİMİ
+    // =========================================================================
+    function drawLatteCat(targetCtx, cx, cy, time, scaleFactor = 1, isHappy = false, isEating = false) {
+      const wag = Math.sin(time * 4.5) * 0.28;
+      const purrBob = isHappy ? Math.abs(Math.sin(time * 9)) * 4 : Math.abs(Math.sin(time * 2.4)) * 1.5;
+      const headTilt = isEating ? Math.sin(time * 12) * 0.14 : (isHappy ? Math.sin(time * 6) * 0.06 : 0);
+
+      targetCtx.save();
+      targetCtx.translate(cx, cy - purrBob);
+      targetCtx.scale(scaleFactor, scaleFactor);
+
+      // Gölge
+      targetCtx.fillStyle = "rgba(0,0,0,0.32)";
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 23 + purrBob, 25, 7.5, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // Uzun kabarık kuyruk (açık kahverengi)
+      targetCtx.save();
+      targetCtx.translate(16, 6);
+      targetCtx.rotate(0.45 + wag);
+      targetCtx.fillStyle = "#c89666";
+      targetCtx.beginPath();
+      targetCtx.ellipse(12, -4, 15, 7.5, -0.35, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.fillStyle = "#dfb589";
+      targetCtx.beginPath();
+      targetCtx.ellipse(22, -9, 8, 5.5, -0.45, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+
+      // Uzun tüylü gövde (açık kahverengi)
+      targetCtx.fillStyle = "#c89666";
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 8, 19, 14, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // Göğüs uzun tüy yeleği
+      targetCtx.fillStyle = "#edd0b0";
+      targetCtx.beginPath();
+      targetCtx.ellipse(-5, 9, 10, 10, 0.1, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // Yan uzun tüy tutamları
+      targetCtx.fillStyle = "#b88252";
+      targetCtx.beginPath();
+      targetCtx.moveTo(-16, 4);
+      targetCtx.lineTo(-23, 9);
+      targetCtx.lineTo(-14, 13);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Patiler
+      targetCtx.fillStyle = "#c89666";
+      targetCtx.beginPath();
+      targetCtx.ellipse(-10, 19, 6, 4, 0, 0, Math.PI * 2);
+      targetCtx.ellipse(7, 19, 6, 4, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // Kafa grubu (eğilme ve konuşan Tom tarzı ifade)
+      targetCtx.save();
+      targetCtx.translate(0, -8);
+      targetCtx.rotate(headTilt + (isEating ? 0.18 : 0));
+
+      // Kulaklar
+      targetCtx.fillStyle = "#c89666";
+      targetCtx.beginPath();
+      targetCtx.moveTo(-14, 0);
+      targetCtx.lineTo(-18, -15);
+      targetCtx.lineTo(-4, -7);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(14, 0);
+      targetCtx.lineTo(18, -15);
+      targetCtx.lineTo(4, -7);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.fillStyle = "#f3c6c6";
+      targetCtx.beginPath();
+      targetCtx.moveTo(-12, -2);
+      targetCtx.lineTo(-15, -11);
+      targetCtx.lineTo(-6, -6);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(12, -2);
+      targetCtx.lineTo(15, -11);
+      targetCtx.lineTo(6, -6);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Kafa
+      targetCtx.fillStyle = "#cfa072";
+      targetCtx.beginPath();
+      targetCtx.ellipse(0, 0, 17, 13.5, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // Yanak uzun tüyleri
+      targetCtx.fillStyle = "#dfb589";
+      targetCtx.beginPath();
+      targetCtx.ellipse(-16, 2, 6, 4.5, -0.2, 0, Math.PI * 2);
+      targetCtx.ellipse(16, 2, 6, 4.5, 0.2, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // Gözler (mutluyken yay gibi kıvrık, normalde büyük parlak göz)
+      if (isHappy) {
+        targetCtx.strokeStyle = "#1e1b18";
+        targetCtx.lineWidth = 2.2;
+        targetCtx.lineCap = "round";
+        targetCtx.beginPath();
+        targetCtx.arc(-6, -1, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+        targetCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.arc(6, -1, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+        targetCtx.stroke();
+      } else {
+        targetCtx.fillStyle = "#1e1b18";
+        targetCtx.beginPath();
+        targetCtx.arc(-6, -1, 3.4, 0, Math.PI * 2);
+        targetCtx.arc(6, -1, 3.4, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(-7.1, -2.3, 1.35, 0, Math.PI * 2);
+        targetCtx.arc(4.9, -2.3, 1.35, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Pembe burun ve ağız
+      targetCtx.fillStyle = "#f28482";
+      targetCtx.beginPath();
+      targetCtx.arc(0, 3, 2.3, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      if (isEating) {
+        targetCtx.fillStyle = "#8d2b3a";
+        targetCtx.beginPath();
+        targetCtx.ellipse(0, 6.5, 3.2, 2.5 + Math.abs(Math.sin(time * 14)) * 1.2, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else {
+        targetCtx.strokeStyle = "#3d2616";
+        targetCtx.lineWidth = 1.6;
+        targetCtx.lineCap = "round";
+        targetCtx.beginPath();
+        targetCtx.arc(-2.6, 5, 2.6, 0.1 * Math.PI, 0.9 * Math.PI);
+        targetCtx.arc(2.6, 5, 2.6, 0.1 * Math.PI, 0.9 * Math.PI);
+        targetCtx.stroke();
+      }
+
+      // Bıyıklar
+      targetCtx.strokeStyle = "rgba(61, 38, 22, 0.68)";
+      targetCtx.lineWidth = 1.15;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-12, 2); targetCtx.lineTo(-22, 0);
+      targetCtx.moveTo(-12, 5); targetCtx.lineTo(-22, 6);
+      targetCtx.moveTo(12, 2);  targetCtx.lineTo(22, 0);
+      targetCtx.moveTo(12, 5);  targetCtx.lineTo(22, 6);
+      targetCtx.stroke();
+
+      targetCtx.restore();
+
+      if (isHappy) {
+        targetCtx.fillStyle = "#ff8fa3";
+        targetCtx.font = "800 13px -apple-system, sans-serif";
+        targetCtx.textAlign = "center";
+        targetCtx.fillText("♥", 0, -29);
+      }
+
+      targetCtx.restore();
+    }
+
+    function renderLatteStagePreview(time) {
+      if (!latteOverlay.classList.contains("active")) return;
+      const w = latteCanvas.width;
+      const h = latteCanvas.height;
+      latteCtx.clearRect(0, 0, w, h);
+
+      // Konuşan Tom'um tarzı oda detayları: pencere ve sıcak lamba ışığı
+      latteCtx.fillStyle = "rgba(255, 214, 153, 0.12)";
+      latteCtx.beginPath();
+      latteCtx.arc(w * 0.5, h * 0.45, 130, 0, Math.PI * 2);
+      latteCtx.fill();
+
+      // Duvar tablosu / pencere
+      latteCtx.fillStyle = "#1d3557";
+      latteCtx.beginPath();
+      latteCtx.roundRect(w * 0.1, h * 0.12, 68, 56, 10);
+      latteCtx.fill();
+      latteCtx.strokeStyle = "#f4d58d";
+      latteCtx.lineWidth = 2.5;
+      latteCtx.stroke();
+
+      // Halı
+      latteCtx.fillStyle = "rgba(244, 162, 97, 0.25)";
+      latteCtx.beginPath();
+      latteCtx.ellipse(w * 0.54, h * 0.78, 138, 28, 0, 0, Math.PI * 2);
+      latteCtx.fill();
+
+      // Sol önde Mama Kasesi ve Su Kasesi
+      const foodBowlX = w * 0.26;
+      const bowlY = h * 0.79;
+      const activeFood = FOOD_CATALOG[latteState.bowlFoodId || latteState.selectedFood] || FOOD_CATALOG.wet;
+
+      // Mama kasesi
+      latteCtx.fillStyle = "#e76f51";
+      latteCtx.beginPath();
+      latteCtx.roundRect(foodBowlX - 22, bowlY - 9, 44, 18, 8);
+      latteCtx.fill();
+
+      if (latteState.feedsToday > 0 || latteState.eatingTimer > 0) {
+        latteCtx.fillStyle = activeFood.color;
+        latteCtx.beginPath();
+        latteCtx.ellipse(foodBowlX, bowlY - 8, 16, 5, 0, 0, Math.PI * 2);
+        latteCtx.fill();
+        latteCtx.font = "14px sans-serif";
+        latteCtx.textAlign = "center";
+        latteCtx.fillText(activeFood.emoji, foodBowlX, bowlY - 14);
+      } else {
+        latteCtx.fillStyle = "#2b1d16";
+        latteCtx.beginPath();
+        latteCtx.ellipse(foodBowlX, bowlY - 7, 15, 4, 0, 0, Math.PI * 2);
+        latteCtx.fill();
+      }
+
+      // Su kasesi
+      const waterBowlX = foodBowlX + 54;
+      latteCtx.fillStyle = "#4ea8de";
+      latteCtx.beginPath();
+      latteCtx.roundRect(waterBowlX - 18, bowlY - 8, 36, 16, 7);
+      latteCtx.fill();
+      latteCtx.fillStyle = "#caf0f8";
+      latteCtx.beginPath();
+      latteCtx.ellipse(waterBowlX, bowlY - 7, 13, 3.8, 0, 0, Math.PI * 2);
+      latteCtx.fill();
+
+      const stage = getLatteGrowthStage(latteState.ageDays);
+      drawLatteCat(
+        latteCtx,
+        w * 0.63,
+        h * 0.62,
+        time,
+        stage.scale * 1.25,
+        latteState.happyTimer > 0,
+        latteState.eatingTimer > 0
+      );
+
+      // Konuşma balonu
+      if (latteState.petBubbleTimer > 0) {
+        const bx = w * 0.63;
+        const by = h * 0.23;
+        latteCtx.font = "800 12px -apple-system, sans-serif";
+        const tw = Math.max(82, latteCtx.measureText(latteState.petReactionText).width + 20);
+        latteCtx.fillStyle = "rgba(255, 255, 255, 0.94)";
+        latteCtx.beginPath();
+        latteCtx.roundRect(bx - tw / 2, by - 13, tw, 24, 12);
+        latteCtx.fill();
+        latteCtx.fillStyle = "#1c1209";
+        latteCtx.textAlign = "center";
+        latteCtx.fillText(latteState.petReactionText, bx, by + 3);
+      }
+    }
 
     function drawDecoratedTree(t, time) {
       const { x, y, s } = t;
@@ -1561,6 +2605,16 @@
       const time = now / 1000;
       lastTime = now;
 
+      if (latteState.happyTimer > 0) {
+        latteState.happyTimer = Math.max(0, latteState.happyTimer - dt);
+      }
+      if (latteState.eatingTimer > 0) {
+        latteState.eatingTimer = Math.max(0, latteState.eatingTimer - dt);
+      }
+      if (latteState.petBubbleTimer > 0) {
+        latteState.petBubbleTimer = Math.max(0, latteState.petBubbleTimer - dt);
+      }
+
       if (zoomBoostTimer > 0) {
         zoomBoostTimer = Math.max(0, zoomBoostTimer - dt);
       }
@@ -1616,11 +2670,27 @@
         omus.walkPhase = 0;
       }
 
+      const latteDesiredX = omus.x - 24;
+      const latteDesiredY = omus.y + 8;
+      latteState.x += (latteDesiredX - latteState.x) * Math.min(1, dt * 5.5);
+      latteState.y += (latteDesiredY - latteState.y) * Math.min(1, dt * 5.5);
+
       for (const ch of chocolates) {
         if (!ch.collected) {
           const dChoco = Math.hypot(findik.x - ch.x, findik.y - ch.y);
           if (dChoco < 34) {
             triggerChocolateCompliment(ch);
+          }
+        }
+      }
+
+      if (!isInputBlocked() && !gameFinished) {
+        const targetChest = chests[currentChestIndex];
+        const pendingRiddle = chestRiddles.get(currentChestIndex);
+        if (targetChest && !targetChest.opened && pendingRiddle && !pendingRiddle.solved) {
+          const dRiddle = Math.hypot(findik.x - targetChest.x, findik.y - targetChest.y);
+          if (dRiddle < 115) {
+            openRiddleModal(currentChestIndex, pendingRiddle);
           }
         }
       }
@@ -1707,6 +2777,8 @@
       ctx.lineTo(findik.x - 6, findik.y - 2);
       ctx.stroke();
 
+      const latteStage = getLatteGrowthStage(latteState.ageDays);
+
       const chars = [
         {
           y: findik.y,
@@ -1729,6 +2801,28 @@
             shirt: "#4cc9f0",
             pants: "#1d3557"
           }, zoomBoostTimer > 0)
+        },
+        {
+          y: latteState.y,
+          draw: () => {
+            drawLatteCat(
+              ctx,
+              latteState.x,
+              latteState.y,
+              time,
+              latteStage.scale,
+              latteState.happyTimer > 0,
+              latteState.eatingTimer > 0
+            );
+            ctx.font = "700 10px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(10, 18, 36, 0.78)";
+            ctx.beginPath();
+            ctx.roundRect(latteState.x - 24, latteState.y - 34 * latteStage.scale, 48, 14, 7);
+            ctx.fill();
+            ctx.fillStyle = "#f6d5b0";
+            ctx.fillText("Latte", latteState.x, latteState.y - 24 * latteStage.scale);
+          }
         }
       ].sort((a, b) => a.y - b.y);
       chars.forEach((ch) => ch.draw());
@@ -1741,6 +2835,8 @@
       }
 
       ctx.restore();
+
+      renderLatteStagePreview(time);
 
       if (gameFinished) {
         fireworkTimer += dt;
@@ -1772,9 +2868,12 @@
       requestAnimationFrame(loop);
     }
 
+    loadProgress();
+    syncRealCalendarDay();
+    updateLatteUI();
     updateHUD();
     requestAnimationFrame(loop);
   </script>
 </body>
 </html>
-```[cite: 1]
+```[cite: 1, 3]
